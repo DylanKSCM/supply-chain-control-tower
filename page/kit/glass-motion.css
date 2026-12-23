@@ -1,0 +1,95 @@
+/* ============================================================================
+   Single-file dashboard kit: glass + motion styles
+   Paste AFTER brand.css and dashboard.css, in the same style block.
+   Also used on its own by skin/dashboard_skin.py, so every token it reads from
+   the page has a fallback. Very large page? Put class="dash-lite" on <html>.
+   ============================================================================ */
+
+/* --- Edge properties for the stretchy highlight (clip-path inset per edge) --- */
+@property --pt{syntax:'<length>';inherits:false;initial-value:0px}
+@property --pb{syntax:'<length>';inherits:false;initial-value:0px}
+@property --pl{syntax:'<length>';inherits:false;initial-value:0px}
+@property --pr{syntax:'<length>';inherits:false;initial-value:0px}
+
+/* Everything brand-coloured below is mixed from the tokens in brand.css. */
+:root,[data-theme=dark]{
+  --fx-brand:var(--brand,#3b5bdb);
+  --fx-brand-dark:var(--brand-dark,var(--fx-brand));
+  --fx-accent:var(--brand-accent,var(--fx-brand));
+  --fx-tint:color-mix(in srgb,var(--fx-brand) 10%,transparent);      /* row hover            */
+  --fx-ring:color-mix(in srgb,var(--fx-brand) 35%,transparent);      /* hover ring, ink glow */
+  --fx-glow:color-mix(in srgb,var(--fx-brand-dark) 28%,transparent); /* header shadow        */
+}
+:root{
+  --fx-brand-text:var(--brand-text,var(--fx-brand));
+  --fx-ease:cubic-bezier(.16,1,.3,1);          /* long gentle settle (expo-out) */
+  --fx-spring:cubic-bezier(.34,1.56,.64,1);     /* small overshoot, for hovers/pops */
+  --fx-solid:#fff;
+  --fx-glass:rgba(255,255,255,.62);
+  --fx-glass-hi:rgba(255,255,255,.82);
+  --fx-edge:rgba(255,255,255,.85);
+  --fx-line:rgba(15,23,42,.07);
+  --fx-shd:0 1px 1px rgba(16,24,40,.03),0 6px 20px color-mix(in srgb,var(--fx-brand-dark) 7%,transparent);
+  --fx-shd2:0 18px 44px color-mix(in srgb,var(--fx-brand-dark) 16%,transparent);
+  --fx-blur:blur(18px) saturate(160%);
+  --fx-amb1:color-mix(in srgb,var(--fx-brand) 16%,transparent);
+  --fx-amb2:color-mix(in srgb,var(--fx-accent) 10%,transparent);
+}
+[data-theme=dark]{
+  --fx-brand-text:var(--brand-text,color-mix(in srgb,var(--fx-brand) 45%,#fff));
+  --fx-solid:#1a1d2e;
+  --fx-glass:rgba(26,29,46,.58);
+  --fx-glass-hi:rgba(34,38,58,.74);
+  --fx-edge:rgba(255,255,255,.07);
+  --fx-line:rgba(255,255,255,.07);
+  --fx-shd:0 1px 2px rgba(0,0,0,.25),0 4px 12px rgba(0,0,0,.25);
+  --fx-shd2:0 16px 40px rgba(0,0,0,.5);
+  --fx-blur:blur(18px) saturate(150%);
+  --fx-amb1:color-mix(in srgb,var(--fx-brand) 13%,transparent);
+  --fx-amb2:color-mix(in srgb,var(--fx-accent) 13%,transparent);
+}
+
+/* --- Ambient light (DashMotion.init() adds <div class="dash-amb"><i></i><i></i><i></i></div>) --- */
+/* ambient-body:start (the injector drops this rule for adapters marked no-ambient) */
+body{background-image:radial-gradient(900px 520px at 88% -12%,var(--fx-amb1),transparent 60%),radial-gradient(720px 440px at 8% 112%,var(--fx-amb2),transparent 60%);background-attachment:fixed}
+/* ambient-body:end */
+.dash-amb{position:fixed;inset:-15%;z-index:-1;pointer-events:none;overflow:hidden}
+.dash-amb i{position:absolute;width:48vw;height:48vw;border-radius:50%;filter:blur(100px)}
+.dash-amb i:nth-child(1){background:var(--fx-brand);opacity:.24;left:55%;top:-12%;animation:fx-d1 38s ease-in-out infinite alternate}
+.dash-amb i:nth-child(2){background:var(--fx-accent);opacity:.16;left:-10%;top:50%;animation:fx-d2 46s ease-in-out infinite alternate}
+.dash-amb i:nth-child(3){background:color-mix(in srgb,var(--fx-brand) 50%,#fff);opacity:.20;left:30%;top:35%;animation:fx-d3 54s ease-in-out infinite alternate}
+[data-theme=dark] .dash-amb i:nth-child(1){background:var(--fx-brand-dark);opacity:.30}
+[data-theme=dark] .dash-amb i:nth-child(3){background:var(--fx-brand);opacity:.12}
+@keyframes fx-d1{to{transform:translate(-14vw,12vh) scale(1.15)}}
+@keyframes fx-d2{to{transform:translate(16vw,-10vh) scale(1.1)}}
+@keyframes fx-d3{to{transform:translate(-8vw,-14vh) scale(.9)}}
+
+/* --- Frosted glass surfaces: containers only, never rows or cells --- */
+.cd,.glass,.fbar,.tw{background:var(--fx-glass);-webkit-backdrop-filter:var(--fx-blur);backdrop-filter:var(--fx-blur);
+  border-color:var(--fx-edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 1px var(--fx-line),var(--fx-shd)}
+[data-theme=dark] .cd,[data-theme=dark] .glass,[data-theme=dark] .fbar,[data-theme=dark] .tw{box-shadow:0 0 0 1px var(--fx-line),var(--fx-shd)}
+.cd{transition:transform .5s var(--fx-spring),box-shadow .3s,border-color .3s,background .3s}
+.cd.lift:hover,.kc:hover,.cc:hover{transform:translateY(-4px);background:var(--fx-glass-hi);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 0 1px var(--fx-ring),var(--fx-shd2)}
+.hdr{box-shadow:0 16px 40px var(--fx-glow),inset 0 1px 0 rgba(255,255,255,.22);position:relative;overflow:hidden}
+.hdr:after{content:"";position:absolute;right:-70px;top:-90px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.17),transparent 65%);pointer-events:none}
+.hdr>*{position:relative;z-index:1}
+.tbl-search input,.fbar select,.fbar button:not(:hover),.rev-ctrl select{background-color:rgba(255,255,255,.7);border-color:var(--fx-line)}
+[data-theme=dark] .tbl-search input,[data-theme=dark] .fbar select,[data-theme=dark] .fbar button:not(:hover),[data-theme=dark] .rev-ctrl select{background-color:rgba(26,29,46,.55)}
+tbody tr:hover{background:var(--fx-tint)}
+.kv,.cv,[data-count]{font-variant-numeric:tabular-nums}
+
+/* --- Stretchy highlight: DashMotion.ink(group) puts one of these under any button group --- */
+.dash-ink-host{position:relative;isolation:isolate}
+.dash-ink{position:absolute;left:0;top:0;pointer-events:none;z-index:-1;background:var(--fx-brand);
+  clip-path:inset(var(--pt) var(--pr) var(--pb) var(--pl) round var(--ink-r,8px));filter:drop-shadow(0 4px 10px var(--fx-ring))}
+.dash-ink-host>button,.dash-ink-host>a{background:transparent!important;border-color:transparent!important;transition:color .25s}
+.dash-ink-host>:not(.active):not(.on):not([aria-selected=true]):hover{color:var(--fx-brand-text)}
+.dash-ink-host>.active,.dash-ink-host>.on,.dash-ink-host>[aria-selected=true]{color:#fff!important}
+
+/* --- Progress / gauges fill in --- */
+.pf{transition:width 1s var(--fx-ease)}
+
+/* --- Accessibility + heavy-dashboard mode --- */
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.dash-lite .cd,.dash-lite .glass,.dash-lite .fbar,.dash-lite .tw{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card,var(--panel,var(--fx-solid)))}
+.dash-lite .dash-amb{display:none}

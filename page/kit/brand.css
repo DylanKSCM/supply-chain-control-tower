@@ -1,0 +1,28 @@
+/* ============================================================================
+   Brand tokens. THE ONE PLACE TO REBRAND.
+   Change these values and every accent, header, table head, hover, focus ring,
+   shadow and ambient light follows. Paste this block first, before
+   dashboard.css and glass-motion.css. The injector adds it for you when a page
+   has no --brand of its own.
+
+   Status colours (green / amber / red) are NOT here on purpose: they live in
+   dashboard.css and never change with the brand.
+
+   After editing, run:  python checks/check.py
+   It checks the text contrast of these pairs in both themes.
+   ============================================================================ */
+:root{
+  --brand:#3b5bdb;         /* fills with white text: active button, highlight        */
+  --brand-dark:#1e2f7a;    /* header gradient start, table heads (white text)        */
+  --brand-mid:#2c46b0;     /* header gradient end, table head hover (white text)     */
+  --brand-soft:#e7ecff;    /* row hover, total row, soft button fill                 */
+  --brand-text:#2f49b8;    /* brand-coloured text and focus rings on light surfaces  */
+  --brand-accent:#0ea5e9;  /* second colour in the ambient background light          */
+}
+[data-theme=dark]{
+  --brand-dark:#26357f;
+  --brand-mid:#3049ad;
+  --brand-soft:#1c2547;
+  --brand-text:#a5b8ff;    /* lighter, so it reads on dark surfaces                  */
+  --brand-accent:#1d4ed8;
+}

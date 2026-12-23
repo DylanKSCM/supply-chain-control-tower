@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Morning decisions | Supply Chain Control Tower</title>
+<meta name="description" content="One page a supply chain leader opens in the morning: what needs a decision today, what it's worth, and what happens if you wait. Made-up data.">
+<style>
+/* ============================================================================
+   Brand tokens. THE ONE PLACE TO REBRAND.
+   Change these values and every accent, header, table head, hover, focus ring,
+   shadow and ambient light follows. Paste this block first, before
+   dashboard.css and glass-motion.css. The injector adds it for you when a page
+   has no --brand of its own.
+
+   Status colours (green / amber / red) are NOT here on purpose: they live in
+   dashboard.css and never change with the brand.
+
+   After editing, run:  python checks/check.py
+   It checks the text contrast of these pairs in both themes.
+   ============================================================================ */
+:root{
+  --brand:#3b5bdb;         /* fills with white text: active button, highlight        */
+  --brand-dark:#1e2f7a;    /* header gradient start, table heads (white text)        */
+  --brand-mid:#2c46b0;     /* header gradient end, table head hover (white text)     */
+  --brand-soft:#e7ecff;    /* row hover, total row, soft button fill                 */
+  --brand-text:#2f49b8;    /* brand-coloured text and focus rings on light surfaces  */
+  --brand-accent:#0ea5e9;  /* second colour in the ambient background light          */
+}
+[data-theme=dark]{
+  --brand-dark:#26357f;
+  --brand-mid:#3049ad;
+  --brand-soft:#1c2547;
+  --brand-text:#a5b8ff;    /* lighter, so it reads on dark surfaces                  */
+  --brand-accent:#1d4ed8;
+}
+
+/* ============================================================================
+   Single-file dashboard kit: base styles
+   Paste into the page's <style> block AFTER brand.css. These pages are opened
+   straight from disk (file://), so nothing is linked: no external .css, no CDN.
+   Light is the base; data-theme="dark" on <html> switches to dark.
+   ============================================================================ */
+
+/* --- Neutral and status tokens (brand tokens are in brand.css) ------------- */
+:root{
+  --bg:#f4f6f9;         /* page background                    */
+  --card:#fff;          /* card / surface background          */
+  --txt:#1a1a2e;        /* primary text                       */
+  --txt2:#555;          /* secondary / muted text             */
+  --bdr:#e2e8f0;        /* borders / dividers                 */
+  --shd:0 2px 8px rgba(0,0,0,.06);  /* card shadow            */
+  --r:10px;             /* standard border-radius             */
+  /* status: only ever means at goal / close / behind */
+  --ok:#2e9e4f;--ok2:#4cc36f;--ok-bg:#e8f5e9;--ok-txt:#2e7d32;
+  --near:#f59e0b;--near2:#fbc02d;--near-bg:#fff3e0;--near-txt:#a84300;
+  --bad:#e53935;--bad2:#ef7370;--bad-bg:#ffebee;--bad-txt:#c62828;
+  /* tile groups: categories, not status, so none of these is green, amber or red */
+  --grp1:var(--brand);--grp2:#0891b2;--grp3:#8b5cf6;--grp4:#64748b;
+}
+[data-theme=dark]{
+  --bg:#0f1117;--card:#1a1d2e;--txt:#e2e8f0;--txt2:#94a3b8;--bdr:#2d3348;
+  --shd:0 2px 8px rgba(0,0,0,.3);
+  --ok-bg:#1b3a1b;--ok-txt:#81c784;
+  --near-bg:#3a2a10;--near-txt:#ffb74d;
+  --bad-bg:#3a1515;--bad-txt:#ef9a9a;
+}
+
+/* --- Base ----------------------------------------------------------------- */
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5;font-size:14px}
+:focus-visible{outline:2px solid var(--brand-text);outline-offset:2px}
+
+/* Container: fills wide and ultrawide screens, centered, capped.
+   IMPORTANT: plain px max-width only. Do NOT use clamp()+vw here, or auto-fit
+   on the grids below. On very heavy pages (many MB, tens of thousands of nodes)
+   those re-evaluate on every zoom step and have crashed the Chromium renderer.
+   Fixed columns plus width:100% tables already fill the wider container. */
+.ctr{max-width:2400px;margin:0 auto;padding:20px}
+
+/* --- Header --------------------------------------------------------------- */
+.hdr{background:linear-gradient(135deg,var(--brand-dark),var(--brand-mid));color:#fff;padding:18px 24px;border-radius:var(--r);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:4px}
+.hdr-l{display:flex;align-items:center;gap:14px}.hdr-l img{height:44px}
+.hdr-t h1{font-size:1.25rem;font-weight:700}.hdr-t p{font-size:.78rem;opacity:.9}
+.hdr-r{display:flex;align-items:center;gap:18px;font-size:.82rem}
+.hdr-s{text-align:center}.hdr-s .v{font-size:1.3rem;font-weight:700}.hdr-s .l{font-size:.68rem;opacity:.9;text-transform:uppercase}
+.tb{background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.35);color:#fff;padding:5px 12px;border-radius:16px;cursor:pointer;font-size:.75rem}.tb:hover{background:rgba(0,0,0,.4)}
+.hdr :focus-visible{outline-color:#fff}
+
+/* --- Sticky filter bar ---------------------------------------------------- */
+.fbar{position:sticky;top:0;z-index:100;background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);padding:10px 16px;margin-bottom:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.fbar label{font-size:.7rem;font-weight:600;color:var(--txt2);text-transform:uppercase}
+.fbar select{font-size:.78rem;padding:4px 8px;border:1px solid var(--bdr);border-radius:6px;background:var(--card);color:var(--txt);max-width:180px}
+.fbar button{font-size:.72rem;padding:4px 12px;border:1px solid var(--bdr);border-radius:6px;background:var(--brand-soft);color:var(--brand-text);cursor:pointer;font-weight:600}
+.fbar button:hover,[data-theme=dark] .fbar button:hover{background:var(--brand);color:#fff}
+
+/* --- Section titles ------------------------------------------------------- */
+.stit{font-size:1.1rem;font-weight:700;margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+
+/* --- Cards & metric grids ------------------------------------------------- */
+.cd{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);padding:16px;box-shadow:var(--shd)}
+.cd h3{font-size:.9rem;margin-bottom:8px;color:var(--brand-text)}
+
+/* Core-metric card row (big tiles): 4 fixed columns, steps down on narrow. */
+.c4g{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:1100px){.c4g{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.c4g{grid-template-columns:1fr}}
+.cc .ci{font-size:1.4rem;margin-bottom:4px}
+.cc .cl{font-size:.7rem;text-transform:uppercase;color:var(--txt2);font-weight:600;letter-spacing:.4px}
+.cc .cv{font-size:1.7rem;font-weight:800;margin:3px 0}
+.cc .cg{font-size:.72rem;color:var(--txt2);margin-bottom:6px}
+.cd2{font-size:.72rem;color:var(--txt2)}.cd2 div{margin:1px 0}
+
+/* KPI tile grid: 8 fixed columns, steps down. Left border = tile group
+   (.kc.kgN, so the glass layer's border colour does not win over it). */
+.kg{display:grid;grid-template-columns:repeat(8,1fr);gap:9px;margin-bottom:16px}
+@media(max-width:1400px){.kg{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:900px){.kg{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:600px){.kg{grid-template-columns:repeat(2,1fr)}}
+.kc{text-align:center;padding:10px 5px}
+.kc .kl{font-size:.62rem;text-transform:uppercase;color:var(--txt);font-weight:800;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc .kv{font-size:1.1rem;font-weight:800}
+.kc .ks{font-size:.6rem;color:var(--txt2);margin-top:2px;font-weight:700}
+.kc.kg1{border-left:3px solid var(--grp1)}.kc.kg2{border-left:3px solid var(--grp2)}.kc.kg3{border-left:3px solid var(--grp3)}.kc.kg4{border-left:3px solid var(--grp4)}
+
+/* --- Progress bars (goal attainment). Status colours, never the brand. ---- */
+.pb{height:7px;background:var(--bdr);border-radius:4px;overflow:hidden;margin-bottom:6px}
+.pf{height:100%;border-radius:4px;transition:width .5s}
+.pg{background:linear-gradient(90deg,var(--ok),var(--ok2))}       /* green  at or above goal */
+.pa{background:linear-gradient(90deg,var(--near),var(--near2))}   /* amber  close            */
+.pr{background:linear-gradient(90deg,var(--bad),var(--bad2))}     /* red    behind           */
+
+/* --- Tables --------------------------------------------------------------- */
+/* Scroll box: horizontal + vertical scroll, sticky header, capped height.
+   padding:0 matters: with the card padding left on, rows show above the sticky header. */
+.tw{padding:0;overflow-x:auto;overflow-y:auto;margin-bottom:16px;max-height:500px;border-radius:var(--r);border:1px solid var(--bdr)}
+table{width:100%;border-collapse:collapse;font-size:.72rem;table-layout:auto}
+thead th{position:sticky;top:0;z-index:2;background:var(--brand-dark);color:#fff;padding:5px 6px;text-align:center;font-weight:600;white-space:nowrap;cursor:pointer;user-select:none}
+thead th:first-child{text-align:left}
+thead th:hover{background:var(--brand-mid)}
+thead th:focus-visible{outline-color:#fff;outline-offset:-3px}
+td{padding:4px 6px;border-bottom:1px solid var(--bdr);white-space:nowrap;text-align:center}
+td.nc{text-align:left}                 /* name column: left-aligned        */
+td.ar{text-align:right}                /* numeric column: right-aligned    */
+.nc{font-weight:600;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+tbody tr:hover{background:var(--brand-soft)}
+.tr-tot{background:var(--brand-soft);font-weight:700}.tr-tot td{border-top:2px solid var(--brand)}
+
+/* --- Status pills (green / amber / red) ----------------------------------- */
+.pg2,.pa2,.pr2{padding:2px 9px;border-radius:11px;font-size:.69rem;font-weight:600;display:inline-block}
+.pg2{background:var(--ok-bg);color:var(--ok-txt)}
+.pa2{background:var(--near-bg);color:var(--near-txt)}
+.pr2{background:var(--bad-bg);color:var(--bad-txt)}
+.z-flag{display:inline-block;min-width:18px;padding:0 6px;background:var(--bad-bg);color:var(--bad-txt);border-radius:8px;font-weight:700;font-size:.72rem}
+
+/* --- Table controls (search + sort/toggle row) ---------------------------- */
+.tbl-search{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.tbl-search input{font-size:.78rem;padding:5px 12px 5px 32px;border:1px solid var(--bdr);border-radius:8px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") no-repeat 10px center;color:var(--txt);width:260px;transition:border-color .2s}
+.tbl-search input::placeholder{color:var(--txt2);font-size:.72rem}
+.tbl-search .ts-count{font-size:.68rem;color:var(--txt2);min-width:80px}
+.rev-ctrl{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.rev-ctrl label{font-size:.7rem;font-weight:600;color:var(--txt2);text-transform:uppercase}
+.rev-ctrl select{font-size:.75rem;padding:3px 8px;border:1px solid var(--bdr);border-radius:6px;background:var(--card);color:var(--txt)}
+.rev-ctrl .tog{display:flex;gap:0}
+.rev-ctrl .tog button{font-size:.72rem;padding:4px 12px;border:1px solid var(--bdr);cursor:pointer;background:var(--card);color:var(--txt)}
+.rev-ctrl .tog button:first-of-type{border-radius:6px 0 0 6px}
+.rev-ctrl .tog button:last-of-type{border-radius:0 6px 6px 0}
+.rev-ctrl .tog button.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+/* --- Print ---------------------------------------------------------------- */
+@media print{.fbar,.tb,.rev-ctrl{display:none}.tw{max-height:none}}
+
+/* ============================================================================
+   Single-file dashboard kit: glass + motion styles
+   Paste AFTER brand.css and dashboard.css, in the same style block.
+   Also used on its own by skin/dashboard_skin.py, so every token it reads from
+   the page has a fallback. Very large page? Put class="dash-lite" on <html>.
+   ============================================================================ */
+
+/* --- Edge properties for the stretchy highlight (clip-path inset per edge) --- */
+@property --pt{syntax:'<length>';inherits:false;initial-value:0px}
+@property --pb{syntax:'<length>';inherits:false;initial-value:0px}
+@property --pl{syntax:'<length>';inherits:false;initial-value:0px}
+@property --pr{syntax:'<length>';inherits:false;initial-value:0px}
+
+/* Everything brand-coloured below is mixed from the tokens in brand.css. */
+:root,[data-theme=dark]{
+  --fx-brand:var(--brand,#3b5bdb);
+  --fx-brand-dark:var(--brand-dark,var(--fx-brand));
+  --fx-accent:var(--brand-accent,var(--fx-brand));
+  --fx-tint:color-mix(in srgb,var(--fx-brand) 10%,transparent);      /* row hover            */
+  --fx-ring:color-mix(in srgb,var(--fx-brand) 35%,transparent);      /* hover ring, ink glow */
+  --fx-glow:color-mix(in srgb,var(--fx-brand-dark) 28%,transparent); /* header shadow        */
+}
+:root{
+  --fx-brand-text:var(--brand-text,var(--fx-brand));
+  --fx-ease:cubic-bezier(.16,1,.3,1);          /* long gentle settle (expo-out) */
+  --fx-spring:cubic-bezier(.34,1.56,.64,1);     /* small overshoot, for hovers/pops */
+  --fx-solid:#fff;
+  --fx-glass:rgba(255,255,255,.62);
+  --fx-glass-hi:rgba(255,255,255,.82);
+  --fx-edge:rgba(255,255,255,.85);
+  --fx-line:rgba(15,23,42,.07);
+  --fx-shd:0 1px 1px rgba(16,24,40,.03),0 6px 20px color-mix(in srgb,var(--fx-brand-dark) 7%,transparent);
+  --fx-shd2:0 18px 44px color-mix(in srgb,var(--fx-brand-dark) 16%,transparent);
+  --fx-blur:blur(18px) saturate(160%);
+  --fx-amb1:color-mix(in srgb,var(--fx-brand) 16%,transparent);
+  --fx-amb2:color-mix(in srgb,var(--fx-accent) 10%,transparent);
+}
+[data-theme=dark]{
+  --fx-brand-text:var(--brand-text,color-mix(in srgb,var(--fx-brand) 45%,#fff));
+  --fx-solid:#1a1d2e;
+  --fx-glass:rgba(26,29,46,.58);
+  --fx-glass-hi:rgba(34,38,58,.74);
+  --fx-edge:rgba(255,255,255,.07);
+  --fx-line:rgba(255,255,255,.07);
+  --fx-shd:0 1px 2px rgba(0,0,0,.25),0 4px 12px rgba(0,0,0,.25);
+  --fx-shd2:0 16px 40px rgba(0,0,0,.5);
+  --fx-blur:blur(18px) saturate(150%);
+  --fx-amb1:color-mix(in srgb,var(--fx-brand) 13%,transparent);
+  --fx-amb2:color-mix(in srgb,var(--fx-accent) 13%,transparent);
+}
+
+/* --- Ambient light (DashMotion.init() adds <div class="dash-amb"><i></i><i></i><i></i></div>) --- */
+/* ambient-body:start (the injector drops this rule for adapters marked no-ambient) */
+body{background-image:radial-gradient(900px 520px at 88% -12%,var(--fx-amb1),transparent 60%),radial-gradient(720px 440px at 8% 112%,var(--fx-amb2),transparent 60%);background-attachment:fixed}
+/* ambient-body:end */
+.dash-amb{position:fixed;inset:-15%;z-index:-1;pointer-events:none;overflow:hidden}
+.dash-amb i{position:absolute;width:48vw;height:48vw;border-radius:50%;filter:blur(100px)}
+.dash-amb i:nth-child(1){background:var(--fx-brand);opacity:.24;left:55%;top:-12%;animation:fx-d1 38s ease-in-out infinite alternate}
+.dash-amb i:nth-child(2){background:var(--fx-accent);opacity:.16;left:-10%;top:50%;animation:fx-d2 46s ease-in-out infinite alternate}
+.dash-amb i:nth-child(3){background:color-mix(in srgb,var(--fx-brand) 50%,#fff);opacity:.20;left:30%;top:35%;animation:fx-d3 54s ease-in-out infinite alternate}
+[data-theme=dark] .dash-amb i:nth-child(1){background:var(--fx-brand-dark);opacity:.30}
+[data-theme=dark] .dash-amb i:nth-child(3){background:var(--fx-brand);opacity:.12}
+@keyframes fx-d1{to{transform:translate(-14vw,12vh) scale(1.15)}}
+@keyframes fx-d2{to{transform:translate(16vw,-10vh) scale(1.1)}}
+@keyframes fx-d3{to{transform:translate(-8vw,-14vh) scale(.9)}}
+
+/* --- Frosted glass surfaces: containers only, never rows or cells --- */
+.cd,.glass,.fbar,.tw{background:var(--fx-glass);-webkit-backdrop-filter:var(--fx-blur);backdrop-filter:var(--fx-blur);
+  border-color:var(--fx-edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 1px var(--fx-line),var(--fx-shd)}
+[data-theme=dark] .cd,[data-theme=dark] .glass,[data-theme=dark] .fbar,[data-theme=dark] .tw{box-shadow:0 0 0 1px var(--fx-line),var(--fx-shd)}
+.cd{transition:transform .5s var(--fx-spring),box-shadow .3s,border-color .3s,background .3s}
+.cd.lift:hover,.kc:hover,.cc:hover{transform:translateY(-4px);background:var(--fx-glass-hi);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 0 1px var(--fx-ring),var(--fx-shd2)}
+.hdr{box-shadow:0 16px 40px var(--fx-glow),inset 0 1px 0 rgba(255,255,255,.22);position:relative;overflow:hidden}
+.hdr:after{content:"";position:absolute;right:-70px;top:-90px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.17),transparent 65%);pointer-events:none}
+.hdr>*{position:relative;z-index:1}
+.tbl-search input,.fbar select,.fbar button:not(:hover),.rev-ctrl select{background-color:rgba(255,255,255,.7);border-color:var(--fx-line)}
+[data-theme=dark] .tbl-search input,[data-theme=dark] .fbar select,[data-theme=dark] .fbar button:not(:hover),[data-theme=dark] .rev-ctrl select{background-color:rgba(26,29,46,.55)}
+tbody tr:hover{background:var(--fx-tint)}
+.kv,.cv,[data-count]{font-variant-numeric:tabular-nums}
+
+/* --- Stretchy highlight: DashMotion.ink(group) puts one of these under any button group --- */
+.dash-ink-host{position:relative;isolation:isolate}
+.dash-ink{position:absolute;left:0;top:0;pointer-events:none;z-index:-1;background:var(--fx-brand);
+  clip-path:inset(var(--pt) var(--pr) var(--pb) var(--pl) round var(--ink-r,8px));filter:drop-shadow(0 4px 10px var(--fx-ring))}
+.dash-ink-host>button,.dash-ink-host>a{background:transparent!important;border-color:transparent!important;transition:color .25s}
+.dash-ink-host>:not(.active):not(.on):not([aria-selected=true]):hover{color:var(--fx-brand-text)}
+.dash-ink-host>.active,.dash-ink-host>.on,.dash-ink-host>[aria-selected=true]{color:#fff!important}
+
+/* --- Progress / gauges fill in --- */
+.pf{transition:width 1s var(--fx-ease)}
+
+/* --- Accessibility + heavy-dashboard mode --- */
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.dash-lite .cd,.dash-lite .glass,.dash-lite .fbar,.dash-lite .tw{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card,var(--panel,var(--fx-solid)))}
+.dash-lite .dash-amb{display:none}
+
+/* --- this page --- */
+.ctr{max-width:1280px}
+body{font-size:15px}
+.hdr h1{font-size:1.4rem}.hdr p{font-size:.88rem;opacity:.92}
+.fbar{position:static;margin:12px 0}.fbar label{font-size:.8rem;text-transform:none}.fbar select{font-size:.9rem;padding:6px 10px}
+.fbar .note{margin-left:auto;font-size:.85rem;color:var(--txt2)}
+.first{padding:22px 24px;margin-bottom:14px;border-left:6px solid var(--bad)}
+.first h2{font-size:.9rem;color:var(--bad-txt);font-weight:700;margin-bottom:4px}
+.first .do{font-size:1.55rem;font-weight:700;line-height:1.25;text-wrap:balance}
+.first .why{font-size:1.02rem;color:var(--txt2);margin-top:6px}
+.first .why b{color:var(--txt)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.sec{padding:18px 20px}
+.sec h2{font-size:1.15rem}.sec .sum{color:var(--txt2);margin-bottom:8px}
+.sec .sum b{color:var(--txt);font-variant-numeric:tabular-nums}
+ol.list{list-style:none;counter-reset:n}
+ol.list li{counter-increment:n;display:grid;grid-template-columns:26px 1fr auto;gap:2px 10px;padding:11px 0;border-top:1px solid var(--bdr)}
+ol.list li[hidden]{display:none}
+ol.list li:before{content:counter(n);color:var(--txt2);font-weight:600;font-variant-numeric:tabular-nums}
+.do{font-weight:600}
+.why{color:var(--txt2);font-size:.88rem;grid-column:2}
+.worth{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;grid-column:3;grid-row:1}
+.when{grid-column:3;grid-row:2;text-align:right}
+.when span{font-size:.78rem;white-space:nowrap}
+.warn{grid-column:2/4;font-size:.84rem;color:var(--near-txt)}
+.calm{background:var(--bdr);color:var(--txt);padding:2px 9px;border-radius:11px;font-weight:600;display:inline-block}
+.more{margin-top:10px;font:inherit;font-size:.88rem;font-weight:600;padding:8px 14px;border:1px solid var(--bdr);border-radius:8px;background:var(--brand-soft);color:var(--brand-text);cursor:pointer}
+.more:hover{background:var(--brand);color:#fff}
+.none{padding:12px 0;color:var(--txt2);border-top:1px solid var(--bdr)}
+details.cd{margin:0 0 14px;padding:14px 20px}
+details summary{cursor:pointer;font-weight:600}
+details ul{margin:8px 0 2px 20px}details li{margin:4px 0}
+.trust{margin-top:14px;padding:18px 20px}.trust h2{font-size:1.05rem;margin-bottom:4px}.trust p{max-width:75ch}
+.trust p+p{margin-top:8px}
+a{color:var(--brand-text)}
+footer{margin:18px 0 6px;color:var(--txt2);font-size:.88rem;text-align:center}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+@media(max-width:600px){.ctr{padding:12px}.first{padding:18px}.first .do{font-size:1.25rem}.sec{padding:16px 14px}.fbar .note{margin-left:0;flex-basis:100%}}
+@media print{.fbar,.more,.tb{display:none}ol.list li[hidden]{display:grid}}
+</style>
+</head>
+<body>
+<div class="ctr">
+<header class="hdr">
+  <div class="hdr-t"><h1>What needs a decision today</h1><p>Example Outfitters, Wednesday, March 31, 2027</p></div>
+  <button class="tb" id="theme" type="button">Dark theme</button>
+</header>
+<div class="fbar">
+  <label for="region">Show</label>
+  <select id="region"><option value="">All regions</option><option>Region 1</option><option>Region 2</option><option>Region 3</option><option>Region 4</option></select>
+  <span class="note">A made-up company with made-up numbers</span>
+</div>
+<main>
+<section class="cd first" aria-live="polite"><h2>Do this first</h2><div class="do" id="first-do">Rush an order of 11 units of Footwear 18 to Store 025</div><p class="why" id="first-why">Empty now. Next delivery in 5 days. About 11 lost sales. <b>Worth $978.</b></p></section>
+<details class="cd"><summary>13 data problems to fix across the company: 5 stock counts that don't add up, 3 receipts entered twice, 3 late sales feeds, 2 unknown products</summary><ul><li><b>Store 015, Footwear 17:</b> Count this product in the store. The system shows 6 more than the records support.</li><li><b>Store 034, Packs 10:</b> Remove the second entry. Receipts stay overstated.</li><li><b>Store 002, Footwear 18:</b> Remove the second entry. Receipts stay overstated.</li><li><b>Store 014, Footwear 09:</b> Count this product in the store. The system shows 8 more than the records support.</li><li><b>Store 002, Lighting 12:</b> Count this product in the store. The system shows 9 more than the records support.</li><li><b>Store 017, Lighting 05:</b> Count this product in the store. The system shows 9 more than the records support.</li><li><b>Store 001, Drinkware 15:</b> Count this product in the store. The system shows 6 more than the records support.</li><li><b>Store 038, Lighting 10:</b> Remove the second entry. Receipts stay overstated.</li><li><b>Store 004:</b> Get the missing 2 days of sales for this store. Its stock and sales figures can&#x27;t be compared.</li><li><b>Store 011:</b> Get the missing 2 days of sales for this store. Its stock and sales figures can&#x27;t be compared.</li><li><b>Store 025, P900:</b> Find out what P900 is and correct the sale. Its sales stay out of every total.</li><li><b>Store 037:</b> Get the missing 2 days of sales for this store. Its stock and sales figures can&#x27;t be compared.</li><li><b>Store 039, P901:</b> Find out what P901 is and correct the sale. Its sales stay out of every total.</li></ul></details>
+<div class="two">
+<section class="cd sec" id="stockouts"><h2>Shelves about to run out</h2><p class="sum"><b class="count">21</b> to decide, <b class="total">$6,876</b> in lost sales if you wait</p><ol class="list"><li data-region="Region 3" data-value="978.01"><span class="do">Rush an order of 11 units of Footwear 18 to Store 025</span><span class="worth">$978</span><span class="why">Empty now. Next delivery in 5 days. About 11 lost sales.</span><span class="when"><span class="pr2">Empty now</span></span></li><li data-region="Region 3" data-value="616.84"><span class="do">Send 4 units of Jackets 06 from Store 029 to Store 030</span><span class="worth">$617</span><span class="why">Empty now. Next delivery in 5 days. About 4 lost sales.</span><span class="when"><span class="pr2">Empty now</span></span></li><li data-region="Region 3" data-value="207.76"><span class="do">Send 8 units of Drinkware 20 from Store 029 to Store 030</span><span class="worth">$208</span><span class="why">Empty now. Next delivery in 5 days. About 8 lost sales.</span><span class="when"><span class="pr2">Empty now</span></span></li><li data-region="Region 1" data-value="490.75"><span class="do">Send 5 units of Footwear 03 from Store 003 to Store 005</span><span class="worth">$491</span><span class="why">Empty in 1 day. Next delivery in 5 days. About 5 lost sales.</span><span class="when"><span class="pr2">1 day left</span></span></li><li data-region="Region 3" data-value="86.24"><span class="do">Rush an order of 7 units of Socks 13 to Store 025</span><span class="worth">$86</span><span class="why">Empty in 1 day. Next delivery in 5 days. About 7 lost sales.</span><span class="when"><span class="pr2">1 day left</span></span></li><li data-region="Region 1" data-value="75.48"><span class="do">Send 4 units of Drinkware 17 from Store 002 to Store 005</span><span class="worth">$75</span><span class="why">Empty in 1 day. Next delivery in 5 days. About 4 lost sales.</span><span class="when"><span class="pr2">1 day left</span></span></li><li data-region="Region 4" data-value="63.63"><span class="do">Send 7 units of Socks 14 from Store 036 to Store 039</span><span class="worth">$64</span><span class="why">Empty in 1 day. Next delivery in 11 days. About 7 lost sales.</span><span class="when"><span class="pr2">1 day left</span></span></li><li data-region="Region 4" data-value="54.1"><span class="do">Rush an order of 5 units of Socks 01 to Store 035</span><span class="worth">$54</span><span class="why">Empty in 1 day. Next delivery in 5 days. About 5 lost sales.</span><span class="when"><span class="pr2">1 day left</span></span></li><li data-region="Region 2" data-value="27.08"><span class="do">Rush an order of 4 units of Socks 15 to Store 020</span><span class="worth">$27</span><span class="why">Empty in 1 day. Next delivery in 5 days. About 4 lost sales.</span><span class="when"><span class="pr2">1 day left</span></span></li><li data-region="Region 1" data-value="603.06"><span class="do">Rush an order of 6 units of Packs 11 to Store 002</span><span class="worth">$603</span><span class="why">Empty in 2 days. Next delivery in 9 days. About 6 lost sales.</span><span class="when"><span class="pa2">2 days left</span></span></li><li data-region="Region 1" data-value="597.1"><span class="do">Rush an order of 7 units of Packs 06 to Store 002</span><span class="worth">$597</span><span class="why">Empty in 2 days. Next delivery in 9 days. About 7 lost sales.</span><span class="when"><span class="pa2">2 days left</span></span></li><li data-region="Region 3" data-value="97.16"><span class="do">Rush an order of 4 units of Drinkware 07 to Store 025</span><span class="worth">$97</span><span class="why">Empty in 2 days. Next delivery in 5 days. About 4 lost sales.</span><span class="when"><span class="pa2">2 days left</span></span></li><li data-region="Region 1" data-value="59.94"><span class="do">Send 9 units of Socks 11 from Store 002 to Store 001</span><span class="worth">$60</span><span class="why">Empty in 2 days. Next delivery in 8 days. About 9 lost sales.</span><span class="when"><span class="pa2">2 days left</span></span></li><li data-region="Region 1" data-value="1132.04"><span class="do">Rush an order of 13 units of Jackets 09 to Store 002</span><span class="worth">$1,132</span><span class="why">Empty in 3 days. Next delivery in 9 days. About 13 lost sales.</span><span class="when"><span class="pa2">3 days left</span></span></li><li data-region="Region 4" data-value="311.88"><span class="do">Send 4 units of Packs 05 from Store 039 to Store 036</span><span class="worth">$312</span><span class="why">Empty in 3 days. Next delivery in 8 days. About 4 lost sales.</span><span class="when"><span class="pa2">3 days left</span></span></li><li data-region="Region 1" data-value="256.32"><span class="do">Rush an order of 4 units of Packs 18 to Store 005</span><span class="worth">$256</span><span class="why">Empty in 3 days. Next delivery in 5 days. About 4 lost sales.</span><span class="when"><span class="pa2">3 days left</span></span></li><li data-region="Region 4" data-value="511.74"><span class="do">Rush an order of 6 units of Footwear 11 to Store 032</span><span class="worth">$512</span><span class="why">Empty in 4 days. Next delivery in 9 days. About 6 lost sales.</span><span class="when"><span class="calm">4 days left</span></span></li><li data-region="Region 1" data-value="40.58"><span class="do">Rush an order of 2 units of Drinkware 15 to Store 006</span><span class="worth">$41</span><span class="why">Empty in 4 days. Next delivery in 8 days. About 2 lost sales.</span><span class="when"><span class="calm">4 days left</span></span></li><li data-region="Region 1" data-value="296.8"><span class="do">Rush an order of 5 units of Footwear 01 to Store 001</span><span class="worth">$297</span><span class="why">Empty in 5 days. Next delivery in 8 days. About 5 lost sales.</span><span class="when"><span class="calm">5 days left</span></span></li><li data-region="Region 4" data-value="204.72"><span class="do">Rush an order of 4 units of Footwear 05 to Store 031</span><span class="worth">$205</span><span class="why">Empty in 5 days. Next delivery in 8 days. About 4 lost sales.</span><span class="when"><span class="calm">5 days left</span></span></li><li data-region="Region 1" data-value="165.16"><span class="do">Send 2 units of Packs 13 from Store 003 to Store 001</span><span class="worth">$165</span><span class="why">Empty in 6 days. Next delivery in 8 days. About 2 lost sales.</span><span class="when"><span class="calm">6 days left</span></span></li></ol><p class="none" hidden>No shelves about to run out here.</p><button class="more" type="button" hidden></button></section><section class="cd sec" id="claims"><h2>Missing shipments to claim</h2><p class="sum"><b class="count">14</b> to decide, <b class="total">$47,295</b> to recover, at cost</p><ol class="list"><li data-region="Region 3" data-value="2386.09"><span class="do">Trace shipment SH0251 to Store 021, then claim it</span><span class="worth">$2,386</span><span class="why">No movement for 10 days.</span><span class="when"><span class="calm">11 days to claim</span></span></li><li data-region="Region 1" data-value="3738.09"><span class="do">Trace shipment SH0083 to Store 007, then claim it</span><span class="worth">$3,738</span><span class="why">No movement for 9 days.</span><span class="when"><span class="calm">12 days to claim</span></span></li><li data-region="Region 2" data-value="3394.08"><span class="do">Trace shipment SH0155 to Store 013, then claim it</span><span class="worth">$3,394</span><span class="why">No movement for 8 days.</span><span class="when"><span class="calm">13 days to claim</span></span></li><li data-region="Region 1" data-value="6010.48"><span class="do">Ask Store 006 if it has shipment SH0071, then claim it</span><span class="worth">$6,010</span><span class="why">Delivered 7 days ago, never received.</span><span class="when"><span class="calm">14 days to claim</span></span></li><li data-region="Region 2" data-value="5334.77"><span class="do">Ask Store 017 if it has shipment SH0203, then claim it</span><span class="worth">$5,335</span><span class="why">Delivered 7 days ago, never received.</span><span class="when"><span class="calm">14 days to claim</span></span></li><li data-region="Region 4" data-value="4627.79"><span class="do">Trace shipment SH0455 to Store 038, then claim it</span><span class="worth">$4,628</span><span class="why">No movement for 7 days.</span><span class="when"><span class="calm">14 days to claim</span></span></li><li data-region="Region 3" data-value="156.3"><span class="do">Ask Store 026 to recount shipment SH0311, then claim 6 missing units</span><span class="worth">$156</span><span class="why">Delivered 7 days ago, but came up short.</span><span class="when"><span class="calm">14 days to claim</span></span></li><li data-region="Region 2" data-value="3601.07"><span class="do">Ask Store 016 if it has shipment SH0191, then claim it</span><span class="worth">$3,601</span><span class="why">Delivered 6 days ago, never received.</span><span class="when"><span class="calm">15 days to claim</span></span></li><li data-region="Region 1" data-value="3570.08"><span class="do">Ask Store 008 if it has shipment SH0095, then claim it</span><span class="worth">$3,570</span><span class="why">Delivered 6 days ago, never received.</span><span class="when"><span class="calm">15 days to claim</span></span></li><li data-region="Region 3" data-value="2933.22"><span class="do">Ask Store 023 if it has shipment SH0275, then claim it</span><span class="worth">$2,933</span><span class="why">Delivered 6 days ago, never received.</span><span class="when"><span class="calm">15 days to claim</span></span></li><li data-region="Region 3" data-value="4473.86"><span class="do">Ask Store 028 if it has shipment SH0335, then claim it</span><span class="worth">$4,474</span><span class="why">Delivered 5 days ago, never received.</span><span class="when"><span class="calm">16 days to claim</span></span></li><li data-region="Region 2" data-value="35.34"><span class="do">Ask Store 019 to recount shipment SH0227, then claim 6 missing units</span><span class="worth">$35</span><span class="why">Delivered 5 days ago, but came up short.</span><span class="when"><span class="calm">16 days to claim</span></span></li><li data-region="Region 2" data-value="3698.49"><span class="do">Claim shipment SH0167 and reorder it for Store 014</span><span class="worth">$3,698</span><span class="why">Sent back 4 days ago.</span><span class="when"><span class="calm">17 days to claim</span></span></li><li data-region="Region 4" data-value="3334.92"><span class="do">Claim shipment SH0479 and reorder it for Store 040</span><span class="worth">$3,335</span><span class="why">Sent back 3 days ago.</span><span class="when"><span class="calm">18 days to claim</span></span></li></ol><p class="none" hidden>No missing shipments here.</p><button class="more" type="button" hidden></button></section>
+</div>
+<section class="cd trust"><h2>How far to trust this list</h2><p>Tested on 20 made-up companies it wasn't tuned on, this list caught 76% of coming stockouts, with about 2 false alarms per company. So expect it to miss some.</p><p>It caught 280 of 280 missing shipments, but those are easier: the made-up records are tidier than real ones.</p></section>
+</main>
+<footer>Built by Dylan Krpan. <a href="https://github.com/DylanKSCM/supply-chain-control-tower">See how it works and how it's tested</a></footer>
+</div>
+<script>
+/* ============================================================================
+   Single-file dashboard kit: motion
+   Paste into a script tag at the end of the page body, then call DashMotion.init().
+   Plain JS, no libraries, works from file://. Respects prefers-reduced-motion
+   and html.dash-lite.
+
+   DashMotion.init(opts)          ambient light, entrance stagger, count-ups, typed
+                                  titles, stretchy ink under every [data-ink] group
+   DashMotion.swap(el, html, dir) blur-through content change (tabs / views / pages)
+   DashMotion.enter(root)         staggered blur-in of the blocks inside root
+   DashMotion.countUp(root)       animate every [data-count="1234"] from 0
+   DashMotion.bars(root)          fill every .pf[data-w="83"] from 0
+   DashMotion.typeIn(el, text)    type a title in
+   DashMotion.ink(group)          stretchy highlight that follows the .active/.on child
+   DashMotion.punch(root,{selector}) big-page entrance after load (adapter @punch; see 6.)
+   ============================================================================ */
+(function(){
+"use strict";
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const lite=()=>document.documentElement.classList.contains("dash-lite");
+const EASE="cubic-bezier(.16,1,.3,1)",SPRING="cubic-bezier(.34,1.56,.64,1)";
+const LEAD="cubic-bezier(.22,.9,.3,1)",TRAIL="cubic-bezier(.6,0,.2,1)";
+/* Blocks that arrive one after another. Containers only — never table rows. */
+const BLOCKS=".hdr,.fbar,.stit,.c4g>.cd,.kg>.cd,.cd,.glass,.tw,.tbl-search";
+
+/* 1. Staggered blur-in: top to bottom, 42ms apart, capped so long pages don't drag. */
+function enter(root,opts){
+  root=root||document;opts=opts||{};
+  if(RM)return;
+  const seen=new Set(),list=[];
+  root.querySelectorAll(opts.selector||BLOCKS).forEach(el=>{
+    if(seen.has(el))return;
+    for(let p=el.parentElement;p&&p!==root;p=p.parentElement)if(seen.has(p))return; /* parent already animates */
+    seen.add(el);list.push(el);
+  });
+  const blur=!lite(),big=!!opts.big;
+  list.forEach((el,i)=>{
+    const d=(opts.delay||0)+Math.min(i,big?14:16)*(big?60:42);el._dashD=d;
+    if(el.getBoundingClientRect().top>innerHeight*1.5)return;   /* off-screen: just show it */
+    const b=blur&&!(big&&el.classList.contains("dash-heavy"));          /* big pages: no blur on giant table panels */
+    el.animate([{opacity:0,transform:big?"translateY(28px) scale(.985)":"translateY(16px)",filter:b?"blur(10px)":"blur(0px)"},{opacity:1,transform:"none",filter:"blur(0px)"}],
+      {duration:big?700:blur?680:460,delay:d,easing:EASE,fill:"backwards"});
+  });
+}
+
+/* 2. Count-ups: <span data-count="602">602</span> — final value stays in the markup. */
+function countUp(root,animate){
+  (root||document).querySelectorAll("[data-count]").forEach(el=>{
+    const to=parseFloat(el.dataset.count)||0,dec=+(el.dataset.dec||0),pre=el.dataset.prefix||"",suf=el.dataset.suffix||"";
+    const fmt=n=>pre+n.toLocaleString(undefined,{minimumFractionDigits:dec,maximumFractionDigits:dec})+suf;
+    if(RM||animate===false||!to){el.textContent=fmt(to);return}
+    const blk=el.closest(".cd,.hdr,.glass"),t0=performance.now()+((blk&&blk._dashD)||0)+140,dur=1200;
+    let last=el.textContent=fmt(0);
+    const tick=t=>{
+      if(el.textContent!==last)return;                                          /* the page wrote a new value: stop */
+      const p=Math.min(1,Math.max(0,(t-t0)/dur)),e=p>=1?1:1-Math.pow(2,-10*p);last=el.textContent=fmt(to*e);if(p<1)requestAnimationFrame(tick)};
+    requestAnimationFrame(tick);
+  });
+}
+
+/* 3. Typed titles: <h1 data-type>Title</h1> types itself in. */
+/* Only bare data-type on a heading or plain text element: pages use data-type="X" as a data attribute
+   (e.g. on tbody filter groups), and typing those would wipe their rows. */
+const TYPE_SEL=":is(h1,h2,h3,h4,h5,h6,p,span,b,strong)[data-type=\"\"]";
+function typeIn(el,text,delay){
+  if(!el)return;text=text==null?el.textContent:text;
+  if(RM){el.textContent=text;return}
+  const n=text.length,d=Math.min(520,90+n*24),t0=performance.now()+(delay||0);
+  el.setAttribute("aria-label",text);el.textContent="\u200b";
+  const tick=t=>{const p=Math.min(1,Math.max(0,(t-t0)/d)),k=Math.round(n*(1-Math.pow(1-p,2)));el.textContent=text.slice(0,k)||"\u200b";if(p<1)requestAnimationFrame(tick)};
+  requestAnimationFrame(tick);
+}
+
+/* 4. Blur-through change: old content blurs out (170ms), new content blurs in, staggered. */
+/* The sequence number is per element, so swapping two containers at once never drops one of them. */
+function swap(el,html,dir,after){
+  dir=dir||0;const seq=el._dashSeq=(el._dashSeq||0)+1;
+  const commit=out=>{
+    if(seq!==el._dashSeq)return;
+    if(typeof html==="function")html(el);else el.innerHTML=html;
+    enter(el);countUp(el);bars(el);
+    el.querySelectorAll(TYPE_SEL).forEach(t=>typeIn(t));
+    if(after)after(el);
+    if(out)out.cancel();
+  };
+  el.getAnimations().forEach(a=>a.cancel());
+  if(RM||!el.firstElementChild){commit();return}
+  const out=el.animate([{opacity:1,filter:"blur(0px)",transform:"none"},{opacity:0,filter:lite()?"blur(0px)":"blur(12px)",transform:`translateX(${-dir*14}px) scale(.99)`}],
+    {duration:170,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});
+  out.onfinish=()=>commit(out);
+}
+
+/* Fill-in progress bars: <div class="pf pg" style="width:83%" data-w="83">. The inline width is what
+   shows if script never runs or motion is reduced. */
+function bars(root){
+  if(RM)return;
+  (root||document).querySelectorAll(".pf[data-w]").forEach(p=>{p.style.width="0";setTimeout(()=>p.style.width=p.dataset.w+"%",280)});
+}
+
+/* 5. Stretchy highlight: a full-size layer cut with clip-path; the edge facing the move
+      travels in .36s, the trailing edge in .66s, so it stretches, then catches up. */
+function stretch(ink,host,target,instant){
+  const vertical=host.scrollHeight>host.clientHeight+4||getComputedStyle(host).flexDirection==="column";
+  ink.style.width=host.scrollWidth+"px";ink.style.height=host.scrollHeight+"px";
+  const W=host.scrollWidth,H=host.scrollHeight;
+  const v={"--pt":target.offsetTop,"--pb":H-target.offsetTop-target.offsetHeight,"--pl":target.offsetLeft,"--pr":W-target.offsetLeft-target.offsetWidth};
+  const prev=ink._dashPrev;
+  if(instant||RM||!prev){ink.style.transition="none";for(const k in v)ink.style.setProperty(k,v[k]+"px");void ink.offsetWidth;ink.style.transition=""}
+  else{
+    const fwd=vertical?v["--pt"]>=prev["--pt"]:v["--pl"]>=prev["--pl"];
+    const [a,b]=vertical?["--pt","--pb"]:["--pl","--pr"],[c,d]=vertical?["--pl","--pr"]:["--pt","--pb"];
+    const lead=fwd?b:a,trail=fwd?a:b;
+    ink.style.transition=`${lead} .36s ${LEAD}, ${trail} .66s ${TRAIL}, ${c} .36s ${LEAD}, ${d} .36s ${LEAD}`;
+    for(const k in v)ink.style.setProperty(k,v[k]+"px");
+  }
+  ink._dashPrev=v;
+}
+function ink(host){
+  if(!host||host._dashInk)return;
+  host.classList.add("dash-ink-host");
+  const el=document.createElement("span");el.className="dash-ink";el.setAttribute("aria-hidden","true");
+  const r=getComputedStyle(host.querySelector("button,a")||host).borderRadius;if(r&&r!=="0px")el.style.setProperty("--ink-r",r.split(" ")[0]);
+  host.prepend(el);host._dashInk=el;
+  const active=()=>host.querySelector(":scope>.active,:scope>.on,:scope>[aria-selected=true]");
+  const move=instant=>{const t=active();el.style.opacity=t?1:0;if(t)stretch(el,host,t,instant)};
+  move(true);
+  new MutationObserver(()=>move(false)).observe(host,{subtree:true,attributes:true,attributeFilter:["class","aria-selected"]});
+  addEventListener("resize",()=>move(true));
+}
+
+/* 6. Big-page entrance (opt-in; the skin's @punch). On multi-MB pages the normal entrance plays out
+      while the page is still loading, so nobody sees it. The skin's CSS keeps the blocks (until html.dash-ready)
+      hidden; once the page has loaded and painted, they slide in, the big numbers on screen count up
+      (ending on their exact original text), and small cards get a hover lift. */
+const NUM=/^(\s*[^\d\s-]{0,2}\s*)(-?\d{1,3}(?:,\d{3})+|-?\d+)(\.\d+)?(\s*(?:%|[KMB]|pts?|x)?\s*)$/;
+function bigNums(list){
+  const out=[];
+  for(const blk of list){
+    if(blk.getBoundingClientRect().top>innerHeight*1.2)continue;
+    const w=document.createTreeWalker(blk,NodeFilter.SHOW_TEXT);let n,c=0;
+    while((n=w.nextNode())&&c++<400){
+      const el=n.parentElement;if(!el||el.childElementCount||out.includes(el))continue;
+      const m=NUM.exec(el.textContent);if(!m)continue;
+      const v=+m[2].replace(/,/g,"");if(!m[3]&&!m[2].includes(",")&&v>=1990&&v<=2100)continue;   /* years */
+      if(parseFloat(getComputedStyle(el).fontSize)<20)continue;
+      const r=el.getBoundingClientRect();if(!r.width||r.top>innerHeight)continue;
+      out.push(el);if(out.length>=24)return out;
+    }
+  }
+  return out;
+}
+function tickNum(el,delay){
+  const orig=el.textContent,m=NUM.exec(orig);if(!m)return;
+  const pre=m[1],int=m[2],dec=m[3]||"",suf=m[4],commas=int.includes(","),dp=dec?dec.length-1:0;
+  const to=parseFloat(int.replace(/,/g,"")+dec);if(!isFinite(to)||!to)return;
+  const fmt=v=>{let[a,b]=Math.abs(v).toFixed(dp).split(".");if(commas)a=a.replace(/\B(?=(\d{3})+(?!\d))/g,",");return pre+(v<0?"-":"")+a+(b?"."+b:"")+suf};
+  const fv=el.style.fontVariantNumeric;el.style.fontVariantNumeric="tabular-nums";
+  let last=el.textContent=fmt(0);const t0=performance.now()+delay,dur=1100;
+  const tick=t=>{
+    if(el.textContent!==last){el.style.fontVariantNumeric=fv;return}            /* the page changed it: stop */
+    const p=Math.min(1,Math.max(0,(t-t0)/dur));
+    if(p>=1){el.textContent=orig;el.style.fontVariantNumeric=fv;return}         /* exact original text */
+    last=el.textContent=fmt(to*(1-Math.pow(2,-10*p)));requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+/* frosted glass on small cards whose surface is a plain neutral colour (white/grey/dark slate);
+   coloured status tiles are left alone. Re-read on theme change so dark mode gets its own tint. */
+/* A pinned (sticky/fixed) bar is either frosted or solid, never see-through without blur: rows scroll under it
+   and would show through crisp, which makes the filters unreadable. So any pinned bar that has no live blur and
+   an alpha below 1 is painted in its OWN colour at 100%. Runs after glassy(), and again when the theme changes. */
+function solidBars(els){
+  if(!els||!els.length)return;
+  const apply=()=>els.forEach(el=>{
+    if(el._dashS){el.style.removeProperty("background-color");el._dashS=0}
+    const cs=getComputedStyle(el),bf=cs.backdropFilter||cs.webkitBackdropFilter||"none";
+    if(bf!=="none")return;                                            /* live blur: frosted by design */
+    const m=/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/.exec(cs.backgroundColor);
+    if(!m||m[4]==null)return;const a=+m[4];if(a<=0||a>=1)return;
+    el.style.setProperty("background-color",`rgb(${m[1]},${m[2]},${m[3]})`,"important");el._dashS=1});
+  apply();
+  let q=0;const mo=new MutationObserver(()=>{cancelAnimationFrame(q);q=requestAnimationFrame(apply)});
+  mo.observe(document.documentElement,{attributes:true,attributeFilter:["class","data-theme"]});
+  if(document.body)mo.observe(document.body,{attributes:true,attributeFilter:["class","data-theme"]});
+}
+function glassy(els,dense){
+  const apply=()=>els.forEach(el=>{
+    if(el._dashG){el.style.removeProperty("background-color");el.style.removeProperty("background-image");el.classList.remove("dash-glassy");el._dashG=0}
+    else if(el.style.backgroundColor||el.style.backgroundImage||el.style.background)return;   /* the page sets its own inline: leave it */
+    const cs=getComputedStyle(el),RX=/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/g,img=cs.backgroundImage;
+    if(img.includes("url("))return;
+    /* blur cost scales with blurred AREA: on dense pages, full-width panels and sticky/fixed bars keep their
+       own surface. Cards get the glass. */
+    if(dense&&(el.getBoundingClientRect().width>innerWidth*.6||cs.position==="sticky"||cs.position==="fixed"))return;
+    const neutral=(r,g,b)=>Math.max(r,g,b)-Math.min(r,g,b)<=18,alpha=(r,g,b)=>(r+g+b)/3>128?.58:.52;
+    const m=/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/.exec(cs.backgroundColor);
+    let done=false;
+    if(m&&(m[4]==null||+m[4]>=.5)){                                   /* flat surface colour */
+      const r=+m[1],g=+m[2],b=+m[3];if(!neutral(r,g,b))return;          /* coloured tile: leave it */
+      el.style.setProperty("background-color",`rgba(${r},${g},${b},${alpha(r,g,b)})`,"important");done=true;
+    }
+    if(img!=="none"&&/gradient/.test(img)){                             /* surface drawn as a gradient (sheens) */
+      let ok=true,solid=false;
+      const out=img.replace(RX,(s,r,g,b,a)=>{r=+r;g=+g;b=+b;a=a==null?1:+a;if(a>=.5){solid=true;if(!neutral(r,g,b))ok=false;return `rgba(${r},${g},${b},${Math.min(a,alpha(r,g,b))})`}return s});
+      if(!ok){if(done)el.style.removeProperty("background-color");return}
+      if(solid){el.style.setProperty("background-image",out,"important");done=true}
+    }
+    if(!done)return;
+    el.classList.add("dash-glassy");el._dashG=1;
+  });
+  apply();
+  let q=0;const re=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(apply)};
+  const mo=new MutationObserver(re);mo.observe(document.documentElement,{attributes:true,attributeFilter:["class","data-theme"]});
+  if(document.body)mo.observe(document.body,{attributes:true,attributeFilter:["class","data-theme"]});
+}
+/* tab / view switches: when one of these panels becomes visible (class, hidden or style change),
+   its children slide and blur in top to bottom instead of just appearing. Rows are never animated. */
+function views(sel){
+  document.querySelectorAll(sel).forEach(v=>{
+    let shown=!!v.offsetParent,q=0;
+    new MutationObserver(()=>{cancelAnimationFrame(q);q=requestAnimationFrame(()=>{
+      const now=!!v.offsetParent;
+      if(now&&!shown&&!RM)enter(v,{selector:":scope > *",big:true});
+      shown=now;
+    })}).observe(v,{attributes:true,attributeFilter:["class","hidden","style"]});
+  });
+}
+function punch(root,opts){
+  opts=opts||{};const H=document.documentElement,sel=opts.selector||BLOCKS;
+  const go=()=>{
+    const r=(typeof root==="string"?document.querySelector(root):root)||document.body;
+    const timedOut=performance.now()>8800;                        /* the 9 s CSS safety reveal already showed them */
+    H.classList.add("dash-ready");
+    const list=[...r.querySelectorAll(sel)];
+    /* giant panels (big tables) keep the look but skip the frosted blur and hover lift: those are what make a very large page stutter */
+    list.forEach(el=>{if(el.getElementsByTagName("*").length>2500)el.classList.add("dash-heavy")});
+    document.querySelectorAll("table").forEach(tb=>{if(tb.rows.length<150)return;
+      for(let p=tb.parentElement;p&&p!==document.body;p=p.parentElement){const f=getComputedStyle(p);if(f.backdropFilter!=="none"||f.webkitBackdropFilter&&f.webkitBackdropFilter!=="none")p.classList.add("dash-heavy")}});
+    /* dense pages: live backdrop blur on full-width panels and sticky/fixed bars makes scrolling stutter,
+       so there they keep their glass tint without the blur (.dash-flat).
+       Cards and KPI tiles keep full blur, and the entrance blur still plays. Small pages keep blur everywhere. */
+    const dense=document.getElementsByTagName("*").length>4000||list.length>30;
+    const bars=[];
+    r.querySelectorAll(sel+",.cd,.tw,.fbar,.glass").forEach(el=>{const cs=getComputedStyle(el),pin=cs.position==="sticky"||cs.position==="fixed";
+      if(dense&&(el.getBoundingClientRect().width>innerWidth*.6||pin))el.classList.add("dash-flat");
+      if(pin)bars.push(el)});
+    window.__dashPunch={at:Math.round(performance.now()),blocks:list.length,timedOut,dense};   /* for checks: when the entrance began */
+    glassy(list.filter(el=>!el.classList.contains("dash-heavy")&&el.getElementsByTagName("*").length<1500),dense);   /* glass is not motion */
+    solidBars(bars);   /* after glassy: reads the tint glassy just set; its theme observer runs after glassy's too */
+    if(RM)return;
+    if(!timedOut)enter(r,{selector:sel,big:true});
+    list.forEach(el=>{const cs=getComputedStyle(el);
+      if(el.getElementsByTagName("*").length<300&&cs.position!=="sticky"&&cs.position!=="fixed"&&el.getBoundingClientRect().width<innerWidth*.6)el.classList.add("dash-lift")});
+    if(!timedOut)bigNums(list).forEach(el=>{const b=list.find(x=>x.contains(el));tickNum(el,((b&&b._dashD)||0)+180)});
+    if(opts.views)views(opts.views);
+  };
+  const later=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>"requestIdleCallback" in window?requestIdleCallback(go,{timeout:400}):setTimeout(go,60)));
+  if(document.readyState==="complete")later();else addEventListener("load",later,{once:true});
+}
+
+/* init: ambient light + first-load entrance + count-ups + typed titles + inks */
+function init(opts){
+  opts=opts||{};
+  if(!document.querySelector(".dash-amb")&&!lite()){const a=document.createElement("div");a.className="dash-amb";a.setAttribute("aria-hidden","true");a.innerHTML="<i></i><i></i><i></i>";document.body.prepend(a)}
+  document.querySelectorAll(opts.inks||"[data-ink],.rev-ctrl .tog").forEach(ink);
+  if(opts.enter!==false)enter(document.querySelector(opts.root||".ctr")||document.body);
+  countUp(document,opts.enter!==false);
+  document.querySelectorAll(TYPE_SEL).forEach(t=>typeIn(t,null,120));
+  bars(document);
+}
+
+window.DashMotion={init,enter,countUp,bars,typeIn,swap,ink,stretch,punch,EASE,SPRING};
+})();
+
+</script>
+<script>
+(function(){
+"use strict";
+const FIRST=5,$=s=>document.querySelector(s),all={};
+const money=n=>"$"+Math.round(n).toLocaleString("en-US");
+function draw(){
+  const region=$("#region").value;let top=null;
+  document.querySelectorAll(".sec").forEach(sec=>{
+    const rows=[...sec.querySelectorAll("li")].filter(li=>{const ok=!region||li.dataset.region===region;li.hidden=!ok;return ok});
+    const open=all[sec.id];
+    rows.forEach((li,i)=>{li.hidden=!open&&i>=FIRST});
+    sec.querySelector(".count").textContent=rows.length;
+    sec.querySelector(".total").textContent=money(rows.reduce((t,li)=>t+ +li.dataset.value,0));
+    sec.querySelector(".none").hidden=rows.length>0;
+    const b=sec.querySelector(".more");b.hidden=rows.length<=FIRST;
+    b.textContent=open?"Show the first "+FIRST:"Show all "+rows.length;b.setAttribute("aria-expanded",!!open);
+    if(!top&&rows.length)top=rows[0];
+  });
+  $("#first-do").textContent=top?top.querySelector(".do").textContent:"Nothing needs a decision here today.";
+  $("#first-why").innerHTML=top?top.querySelector(".why").innerHTML+" <b>Worth "+money(top.dataset.value)+".</b>":"";
+}
+document.querySelectorAll(".more").forEach(b=>b.onclick=()=>{const id=b.closest(".sec").id;all[id]=!all[id];draw()});
+$("#region").onchange=draw;
+const root=document.documentElement,btn=$("#theme");
+function theme(t){root.dataset.theme=t;btn.textContent=t==="dark"?"Light theme":"Dark theme"}
+btn.onclick=()=>theme(root.dataset.theme==="dark"?"light":"dark");
+theme(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+draw();
+if(window.DashMotion)DashMotion.init();
+})();
+</script>
+</body>
+</html>

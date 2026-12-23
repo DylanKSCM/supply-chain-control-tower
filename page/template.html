@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Morning decisions | Supply Chain Control Tower</title>
+<meta name="description" content="One page a supply chain leader opens in the morning: what needs a decision today, what it's worth, and what happens if you wait. Made-up data.">
+<style>
+/*KIT_CSS*/
+/* --- this page --- */
+.ctr{max-width:1280px}
+body{font-size:15px}
+.hdr h1{font-size:1.4rem}.hdr p{font-size:.88rem;opacity:.92}
+.fbar{position:static;margin:12px 0}.fbar label{font-size:.8rem;text-transform:none}.fbar select{font-size:.9rem;padding:6px 10px}
+.fbar .note{margin-left:auto;font-size:.85rem;color:var(--txt2)}
+.first{padding:22px 24px;margin-bottom:14px;border-left:6px solid var(--bad)}
+.first h2{font-size:.9rem;color:var(--bad-txt);font-weight:700;margin-bottom:4px}
+.first .do{font-size:1.55rem;font-weight:700;line-height:1.25;text-wrap:balance}
+.first .why{font-size:1.02rem;color:var(--txt2);margin-top:6px}
+.first .why b{color:var(--txt)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.sec{padding:18px 20px}
+.sec h2{font-size:1.15rem}.sec .sum{color:var(--txt2);margin-bottom:8px}
+.sec .sum b{color:var(--txt);font-variant-numeric:tabular-nums}
+ol.list{list-style:none;counter-reset:n}
+ol.list li{counter-increment:n;display:grid;grid-template-columns:26px 1fr auto;gap:2px 10px;padding:11px 0;border-top:1px solid var(--bdr)}
+ol.list li[hidden]{display:none}
+ol.list li:before{content:counter(n);color:var(--txt2);font-weight:600;font-variant-numeric:tabular-nums}
+.do{font-weight:600}
+.why{color:var(--txt2);font-size:.88rem;grid-column:2}
+.worth{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;grid-column:3;grid-row:1}
+.when{grid-column:3;grid-row:2;text-align:right}
+.when span{font-size:.78rem;white-space:nowrap}
+.warn{grid-column:2/4;font-size:.84rem;color:var(--near-txt)}
+.calm{background:var(--bdr);color:var(--txt);padding:2px 9px;border-radius:11px;font-weight:600;display:inline-block}
+.more{margin-top:10px;font:inherit;font-size:.88rem;font-weight:600;padding:8px 14px;border:1px solid var(--bdr);border-radius:8px;background:var(--brand-soft);color:var(--brand-text);cursor:pointer}
+.more:hover{background:var(--brand);color:#fff}
+.none{padding:12px 0;color:var(--txt2);border-top:1px solid var(--bdr)}
+details.cd{margin:0 0 14px;padding:14px 20px}
+details summary{cursor:pointer;font-weight:600}
+details ul{margin:8px 0 2px 20px}details li{margin:4px 0}
+.trust{margin-top:14px;padding:18px 20px}.trust h2{font-size:1.05rem;margin-bottom:4px}.trust p{max-width:75ch}
+.trust p+p{margin-top:8px}
+a{color:var(--brand-text)}
+footer{margin:18px 0 6px;color:var(--txt2);font-size:.88rem;text-align:center}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+@media(max-width:600px){.ctr{padding:12px}.first{padding:18px}.first .do{font-size:1.25rem}.sec{padding:16px 14px}.fbar .note{margin-left:0;flex-basis:100%}}
+@media print{.fbar,.more,.tb{display:none}ol.list li[hidden]{display:grid}}
+</style>
+</head>
+<body>
+<div class="ctr">
+<header class="hdr">
+  <div class="hdr-t"><h1>What needs a decision today</h1><p>Example Outfitters, <!--DATE--></p></div>
+  <button class="tb" id="theme" type="button">Dark theme</button>
+</header>
+<div class="fbar">
+  <label for="region">Show</label>
+  <select id="region"><option value="">All regions</option><!--REGIONS--></select>
+  <span class="note">A made-up company with made-up numbers</span>
+</div>
+<main>
+<section class="cd first" aria-live="polite"><h2>Do this first</h2><div class="do" id="first-do"><!--FIRST_DO--></div><p class="why" id="first-why"><!--FIRST_WHY--></p></section>
+<details class="cd"><summary><!--DATA_SUMMARY--></summary><ul><!--DATA_ROWS--></ul></details>
+<div class="two">
+<!--SECTIONS-->
+</div>
+<section class="cd trust"><h2>How far to trust this list</h2><!--TRUST--></section>
+</main>
+<footer>Built by Dylan Krpan. <a href="https://github.com/DylanKSCM/supply-chain-control-tower">See how it works and how it's tested</a></footer>
+</div>
+<script>
+/*KIT_JS*/
+</script>
+<script>
+(function(){
+"use strict";
+const FIRST=5,$=s=>document.querySelector(s),all={};
+const money=n=>"$"+Math.round(n).toLocaleString("en-US");
+function draw(){
+  const region=$("#region").value;let top=null;
+  document.querySelectorAll(".sec").forEach(sec=>{
+    const rows=[...sec.querySelectorAll("li")].filter(li=>{const ok=!region||li.dataset.region===region;li.hidden=!ok;return ok});
+    const open=all[sec.id];
+    rows.forEach((li,i)=>{li.hidden=!open&&i>=FIRST});
+    sec.querySelector(".count").textContent=rows.length;
+    sec.querySelector(".total").textContent=money(rows.reduce((t,li)=>t+ +li.dataset.value,0));
+    sec.querySelector(".none").hidden=rows.length>0;
+    const b=sec.querySelector(".more");b.hidden=rows.length<=FIRST;
+    b.textContent=open?"Show the first "+FIRST:"Show all "+rows.length;b.setAttribute("aria-expanded",!!open);
+    if(!top&&rows.length)top=rows[0];
+  });
+  $("#first-do").textContent=top?top.querySelector(".do").textContent:"Nothing needs a decision here today.";
+  $("#first-why").innerHTML=top?top.querySelector(".why").innerHTML+" <b>Worth "+money(top.dataset.value)+".</b>":"";
+}
+document.querySelectorAll(".more").forEach(b=>b.onclick=()=>{const id=b.closest(".sec").id;all[id]=!all[id];draw()});
+$("#region").onchange=draw;
+const root=document.documentElement,btn=$("#theme");
+function theme(t){root.dataset.theme=t;btn.textContent=t==="dark"?"Light theme":"Dark theme"}
+btn.onclick=()=>theme(root.dataset.theme==="dark"?"light":"dark");
+theme(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+draw();
+if(window.DashMotion)DashMotion.init();
+})();
+</script>
+</body>
+</html>

@@ -2,14 +2,18 @@
 
 **One page a supply chain leader opens in the morning: what needs a decision today, what it's worth, and what happens if you wait.**
 
+**[Open the live demo](https://dylankscm.github.io/supply-chain-control-tower/)**
+
+![The morning page: the first decision on top, stockouts and claims side by side](screenshots/morning-page.png)
+
 This project is being built in public, one working step at a time. The retailer, Example Outfitters, is made up, and so is every number.
 
 | Step | What it adds | Status |
 |---|---|---|
 | 0.1 Data | 90 days of a made-up retailer, with planted problems and an answer key | **Done** |
 | 0.2 Rules | Checks that find the problems, scored against the answer key | **Done** |
-| 0.3 Page | The morning decision list, as a live demo | Next |
-| 0.4 AI | An assistant that explains each problem and drafts the next step | Planned |
+| 0.3 Page | The morning decision list, as a live demo | **Done** |
+| 0.4 AI | An assistant that explains each problem and drafts the next step | Next |
 
 ## Why start with an answer key
 
@@ -32,6 +36,8 @@ At every setting, all 280 missing shipments and all 260 data problems were caugh
 ### How the list is ranked
 
 Soonest first, then dollars. For a shelf, "soonest" is days until it's empty. For a missing shipment, it's days left to claim, using a made-up 21-day limit. Data problems sit above the list, because they decide how far to trust the rest.
+
+On the page, stockouts and claims sit side by side, each ranked this way. In one list, every claim fell below every stockout, so a $6,010 missing shipment ranked under a $27 shortage. They're also different jobs: one needs product moved today, the other needs paperwork before a deadline.
 
 ## The company
 
@@ -70,6 +76,10 @@ python tower/find.py             find today's problems and rank them
 python tower/score.py            score them against the answer key
 python tower/score.py --companies 20 --style catch_more
 python tests/test_rules.py       check the rules and the ranking
+
+python page/build.py             rebuild the page, docs/index.html
+python tests/test_page.py        check the page is current and complete
+python tests/browser_check.py    optional: use it in Chrome (needs Playwright)
 ```
 
 To make a different company with different problems, for testing rules on data they weren't tuned to:
@@ -111,8 +121,13 @@ The first version of the rules scored 100%. That was a sign the test was too eas
 - It's simpler than a real company: one delivery a week per store, steady demand apart from the planted jumps, and no seasons, promotions, returns or past transfers.
 - Problems don't overlap much. Real ones pile up on each other.
 - "Will run out" is judged on each store's true rate of sale, which the generator knows. Anything reading the files has to estimate it, so a perfect score isn't possible.
+- The value of a stockout is the sales it would lose. It doesn't subtract the cost of a rush order or transfer, so some small ones may not be worth fixing.
+- The page is a snapshot of one made-up morning. It doesn't refresh or save what you've done.
+- The page was tested in Chrome on Windows, at computer and phone sizes. Other browsers and real phones weren't tested.
 - Identical rebuilds were tested on Windows with Python 3.9, 3.13 and 3.14, not on a Mac or Linux.
 
 ---
+
+The page's look comes from the [Single-File Dashboard Kit](https://github.com/DylanKSCM/single-file-dashboard-kit), copied into `page/kit`.
 
 *Built by Dylan Krpan. Everything here is made up.*

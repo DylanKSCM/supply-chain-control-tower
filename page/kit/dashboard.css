@@ -1,0 +1,134 @@
+/* ============================================================================
+   Single-file dashboard kit: base styles
+   Paste into the page's <style> block AFTER brand.css. These pages are opened
+   straight from disk (file://), so nothing is linked: no external .css, no CDN.
+   Light is the base; data-theme="dark" on <html> switches to dark.
+   ============================================================================ */
+
+/* --- Neutral and status tokens (brand tokens are in brand.css) ------------- */
+:root{
+  --bg:#f4f6f9;         /* page background                    */
+  --card:#fff;          /* card / surface background          */
+  --txt:#1a1a2e;        /* primary text                       */
+  --txt2:#555;          /* secondary / muted text             */
+  --bdr:#e2e8f0;        /* borders / dividers                 */
+  --shd:0 2px 8px rgba(0,0,0,.06);  /* card shadow            */
+  --r:10px;             /* standard border-radius             */
+  /* status: only ever means at goal / close / behind */
+  --ok:#2e9e4f;--ok2:#4cc36f;--ok-bg:#e8f5e9;--ok-txt:#2e7d32;
+  --near:#f59e0b;--near2:#fbc02d;--near-bg:#fff3e0;--near-txt:#a84300;
+  --bad:#e53935;--bad2:#ef7370;--bad-bg:#ffebee;--bad-txt:#c62828;
+  /* tile groups: categories, not status, so none of these is green, amber or red */
+  --grp1:var(--brand);--grp2:#0891b2;--grp3:#8b5cf6;--grp4:#64748b;
+}
+[data-theme=dark]{
+  --bg:#0f1117;--card:#1a1d2e;--txt:#e2e8f0;--txt2:#94a3b8;--bdr:#2d3348;
+  --shd:0 2px 8px rgba(0,0,0,.3);
+  --ok-bg:#1b3a1b;--ok-txt:#81c784;
+  --near-bg:#3a2a10;--near-txt:#ffb74d;
+  --bad-bg:#3a1515;--bad-txt:#ef9a9a;
+}
+
+/* --- Base ----------------------------------------------------------------- */
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5;font-size:14px}
+:focus-visible{outline:2px solid var(--brand-text);outline-offset:2px}
+
+/* Container: fills wide and ultrawide screens, centered, capped.
+   IMPORTANT: plain px max-width only. Do NOT use clamp()+vw here, or auto-fit
+   on the grids below. On very heavy pages (many MB, tens of thousands of nodes)
+   those re-evaluate on every zoom step and have crashed the Chromium renderer.
+   Fixed columns plus width:100% tables already fill the wider container. */
+.ctr{max-width:2400px;margin:0 auto;padding:20px}
+
+/* --- Header --------------------------------------------------------------- */
+.hdr{background:linear-gradient(135deg,var(--brand-dark),var(--brand-mid));color:#fff;padding:18px 24px;border-radius:var(--r);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:4px}
+.hdr-l{display:flex;align-items:center;gap:14px}.hdr-l img{height:44px}
+.hdr-t h1{font-size:1.25rem;font-weight:700}.hdr-t p{font-size:.78rem;opacity:.9}
+.hdr-r{display:flex;align-items:center;gap:18px;font-size:.82rem}
+.hdr-s{text-align:center}.hdr-s .v{font-size:1.3rem;font-weight:700}.hdr-s .l{font-size:.68rem;opacity:.9;text-transform:uppercase}
+.tb{background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.35);color:#fff;padding:5px 12px;border-radius:16px;cursor:pointer;font-size:.75rem}.tb:hover{background:rgba(0,0,0,.4)}
+.hdr :focus-visible{outline-color:#fff}
+
+/* --- Sticky filter bar ---------------------------------------------------- */
+.fbar{position:sticky;top:0;z-index:100;background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);padding:10px 16px;margin-bottom:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.fbar label{font-size:.7rem;font-weight:600;color:var(--txt2);text-transform:uppercase}
+.fbar select{font-size:.78rem;padding:4px 8px;border:1px solid var(--bdr);border-radius:6px;background:var(--card);color:var(--txt);max-width:180px}
+.fbar button{font-size:.72rem;padding:4px 12px;border:1px solid var(--bdr);border-radius:6px;background:var(--brand-soft);color:var(--brand-text);cursor:pointer;font-weight:600}
+.fbar button:hover,[data-theme=dark] .fbar button:hover{background:var(--brand);color:#fff}
+
+/* --- Section titles ------------------------------------------------------- */
+.stit{font-size:1.1rem;font-weight:700;margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+
+/* --- Cards & metric grids ------------------------------------------------- */
+.cd{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r);padding:16px;box-shadow:var(--shd)}
+.cd h3{font-size:.9rem;margin-bottom:8px;color:var(--brand-text)}
+
+/* Core-metric card row (big tiles): 4 fixed columns, steps down on narrow. */
+.c4g{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:1100px){.c4g{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.c4g{grid-template-columns:1fr}}
+.cc .ci{font-size:1.4rem;margin-bottom:4px}
+.cc .cl{font-size:.7rem;text-transform:uppercase;color:var(--txt2);font-weight:600;letter-spacing:.4px}
+.cc .cv{font-size:1.7rem;font-weight:800;margin:3px 0}
+.cc .cg{font-size:.72rem;color:var(--txt2);margin-bottom:6px}
+.cd2{font-size:.72rem;color:var(--txt2)}.cd2 div{margin:1px 0}
+
+/* KPI tile grid: 8 fixed columns, steps down. Left border = tile group
+   (.kc.kgN, so the glass layer's border colour does not win over it). */
+.kg{display:grid;grid-template-columns:repeat(8,1fr);gap:9px;margin-bottom:16px}
+@media(max-width:1400px){.kg{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:900px){.kg{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:600px){.kg{grid-template-columns:repeat(2,1fr)}}
+.kc{text-align:center;padding:10px 5px}
+.kc .kl{font-size:.62rem;text-transform:uppercase;color:var(--txt);font-weight:800;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc .kv{font-size:1.1rem;font-weight:800}
+.kc .ks{font-size:.6rem;color:var(--txt2);margin-top:2px;font-weight:700}
+.kc.kg1{border-left:3px solid var(--grp1)}.kc.kg2{border-left:3px solid var(--grp2)}.kc.kg3{border-left:3px solid var(--grp3)}.kc.kg4{border-left:3px solid var(--grp4)}
+
+/* --- Progress bars (goal attainment). Status colours, never the brand. ---- */
+.pb{height:7px;background:var(--bdr);border-radius:4px;overflow:hidden;margin-bottom:6px}
+.pf{height:100%;border-radius:4px;transition:width .5s}
+.pg{background:linear-gradient(90deg,var(--ok),var(--ok2))}       /* green  at or above goal */
+.pa{background:linear-gradient(90deg,var(--near),var(--near2))}   /* amber  close            */
+.pr{background:linear-gradient(90deg,var(--bad),var(--bad2))}     /* red    behind           */
+
+/* --- Tables --------------------------------------------------------------- */
+/* Scroll box: horizontal + vertical scroll, sticky header, capped height.
+   padding:0 matters: with the card padding left on, rows show above the sticky header. */
+.tw{padding:0;overflow-x:auto;overflow-y:auto;margin-bottom:16px;max-height:500px;border-radius:var(--r);border:1px solid var(--bdr)}
+table{width:100%;border-collapse:collapse;font-size:.72rem;table-layout:auto}
+thead th{position:sticky;top:0;z-index:2;background:var(--brand-dark);color:#fff;padding:5px 6px;text-align:center;font-weight:600;white-space:nowrap;cursor:pointer;user-select:none}
+thead th:first-child{text-align:left}
+thead th:hover{background:var(--brand-mid)}
+thead th:focus-visible{outline-color:#fff;outline-offset:-3px}
+td{padding:4px 6px;border-bottom:1px solid var(--bdr);white-space:nowrap;text-align:center}
+td.nc{text-align:left}                 /* name column: left-aligned        */
+td.ar{text-align:right}                /* numeric column: right-aligned    */
+.nc{font-weight:600;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+tbody tr:hover{background:var(--brand-soft)}
+.tr-tot{background:var(--brand-soft);font-weight:700}.tr-tot td{border-top:2px solid var(--brand)}
+
+/* --- Status pills (green / amber / red) ----------------------------------- */
+.pg2,.pa2,.pr2{padding:2px 9px;border-radius:11px;font-size:.69rem;font-weight:600;display:inline-block}
+.pg2{background:var(--ok-bg);color:var(--ok-txt)}
+.pa2{background:var(--near-bg);color:var(--near-txt)}
+.pr2{background:var(--bad-bg);color:var(--bad-txt)}
+.z-flag{display:inline-block;min-width:18px;padding:0 6px;background:var(--bad-bg);color:var(--bad-txt);border-radius:8px;font-weight:700;font-size:.72rem}
+
+/* --- Table controls (search + sort/toggle row) ---------------------------- */
+.tbl-search{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.tbl-search input{font-size:.78rem;padding:5px 12px 5px 32px;border:1px solid var(--bdr);border-radius:8px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E") no-repeat 10px center;color:var(--txt);width:260px;transition:border-color .2s}
+.tbl-search input::placeholder{color:var(--txt2);font-size:.72rem}
+.tbl-search .ts-count{font-size:.68rem;color:var(--txt2);min-width:80px}
+.rev-ctrl{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.rev-ctrl label{font-size:.7rem;font-weight:600;color:var(--txt2);text-transform:uppercase}
+.rev-ctrl select{font-size:.75rem;padding:3px 8px;border:1px solid var(--bdr);border-radius:6px;background:var(--card);color:var(--txt)}
+.rev-ctrl .tog{display:flex;gap:0}
+.rev-ctrl .tog button{font-size:.72rem;padding:4px 12px;border:1px solid var(--bdr);cursor:pointer;background:var(--card);color:var(--txt)}
+.rev-ctrl .tog button:first-of-type{border-radius:6px 0 0 6px}
+.rev-ctrl .tog button:last-of-type{border-radius:0 6px 6px 0}
+.rev-ctrl .tog button.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+/* --- Print ---------------------------------------------------------------- */
+@media print{.fbar,.tb,.rev-ctrl{display:none}.tw{max-height:none}}
