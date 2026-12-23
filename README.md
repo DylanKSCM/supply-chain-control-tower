@@ -6,18 +6,11 @@
 
 ![The morning page: the first decision on top, stockouts and claims side by side](screenshots/morning-page.png)
 
-This project is being built in public, one working step at a time. The retailer, Example Outfitters, is made up, and so is every number.
-
-| Step | What it adds | Status |
-|---|---|---|
-| 0.1 Data | 90 days of a made-up retailer, with planted problems and an answer key | **Done** |
-| 0.2 Rules | Checks that find the problems, scored against the answer key | **Done** |
-| 0.3 Page | The morning decision list, as a live demo | **Done** |
-| 0.4 AI | An assistant that explains each problem and drafts the next step | **Done** |
+The retailer, Example Outfitters, is made up, and so is every number. For the short version, **[read the case study](https://dylankscm.github.io/Phase-1/how-much-does-it-miss.html)**.
 
 ## Why start with an answer key
 
-Most dashboards can show you problems. Few can tell you how many they missed. Here the problems are planted, so every later step can be scored on what it catches, what it misses and how often it raises a false alarm.
+Most dashboards can show you problems. Few can tell you how many they missed. Here the problems are planted, so the project can be scored on what it catches, what it misses and how often it raises a false alarm. There are 47 of them, plus 23 look-alikes that seem wrong but aren't. [What's in the data](data/README.md) lists them and the cut-offs used.
 
 ## How well the rules do
 
@@ -61,30 +54,6 @@ The one failure said "tomorrow" where the sheet said "in 1 day". Harmless, but t
 - This is one run on a small set. Another run could do better or worse.
 - The checker can't catch everything. It would miss two day counts swapped with each other, or poor advice with correct numbers. That's why a person approves.
 
-## The company
-
-40 stores in 8 districts, 120 products, and 90 days ending March 31, 2027. Each store carries 72 products, reorders once a week and receives the delivery within about a week.
-
-## The planted problems
-
-47 problems in the practice set:
-
-| Problem | How many | Kinds |
-|---|---|---|
-| Missing shipment | 14 | Delivered but never received, stuck, returned to sender, partly received |
-| Will run out before the next delivery | 20 | 10 can be fixed with a transfer from a nearby store, 10 need an order |
-| Bad data | 13 | Stock that doesn't add up, a receipt entered twice, a late sales feed, an unknown product |
-
-There are also **23 look-alikes**: things that look wrong but aren't. A box delivered yesterday isn't missing yet. A nearly empty shelf is fine if the delivery lands tomorrow. One big sale isn't a trend. Flagging one of these is a false alarm.
-
-### What counts as a problem
-
-These cut-offs are choices, and a different business might pick others.
-
-- **Missing shipment:** delivered at least 4 days ago and not received, no carrier movement for at least 6 days, returned to sender, or received with units missing.
-- **Will run out:** expected to be at least 3 units short before the next delivery. Shipments in trouble don't count as a delivery. Discontinued products are left out.
-- **Can be fixed with a transfer:** a store in the same district has at least 10 units more than 45 days of sales.
-
 ## Run it
 
 Needs Python 3.9 or later. Nothing to install.
@@ -115,29 +84,6 @@ python data/generate.py --seed 2 --out holdout
 python data/check.py holdout
 ```
 
-## How the data is kept honest
-
-- **The books balance.** For every store and product, opening stock plus receipts minus sales equals today's stock, except where a problem was planted.
-- **The key is complete.** After planting, the generator works out from scratch what is truly wrong. If that differs from the key, it writes nothing.
-- **A second opinion.** `check.py` shares no code with the generator and works only from the finished files.
-- **It's repeatable.** The same seed gives byte-for-byte the same files.
-
-## The files
-
-In `data/practice`:
-
-| File | One row per |
-|---|---|
-| `stores.csv`, `products.csv` | Store, product |
-| `opening_stock.csv`, `stock_today.csv` | Store and product |
-| `sales.csv` | Day, store and product with a sale |
-| `orders.csv` | Product on an order, with the due date |
-| `shipments.csv`, `shipment_lines.csv` | Shipment, and product in a shipment |
-| `receipts.csv` | Product received |
-| `answer_key.csv`, `look_alikes.csv` | Planted problem, planted look-alike |
-
-The last two are for scoring only. `tower/find.py` never opens them, and a test deletes them to prove it. The settings are in `tower/settings.json`.
-
 ## What went wrong along the way
 
 The first version of the rules scored 100%. That was a sign the test was too easy, not that the rules were good: every planted run-out had two units or fewer left, and every healthy shelf had plenty. I rebuilt the company with smaller shortages, leaner shelves, demand that shifts at different times and one-off big sales. The same rules then caught about 119 of 160 run-outs on the tuning companies, with 48 false alarms.
@@ -154,6 +100,6 @@ The first version of the rules scored 100%. That was a sign the test was too eas
 
 ---
 
-The page's look comes from the [Single-File Dashboard Kit](https://github.com/DylanKSCM/single-file-dashboard-kit), copied into `page/kit`.
+The page's look comes from the [Single-File Dashboard Kit](https://github.com/DylanKSCM/single-file-dashboard-kit), copied into `page/kit`. [What changed in each version](CHANGELOG.md).
 
 *Built by Dylan Krpan. Everything here is made up.*

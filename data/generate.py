@@ -31,7 +31,7 @@ CATEGORIES = [("Footwear", 38), ("Jackets", 55), ("Packs", 34), ("Drinkware", 9)
 DISCONTINUED = 4            # products no longer reordered after day STOP_ORDERING
 STOP_ORDERING = 60
 
-# What counts as a problem. The README explains these in words.
+# What counts as a problem. data/README.md explains these in words.
 SHORT_UNITS = 3             # will run out: expected shortage before the next delivery, in units
 EXCESS_COVER_DAYS = 45      # spare stock: more than this many days of sales...
 EXCESS_UNITS = 10           # ...by at least this many units
