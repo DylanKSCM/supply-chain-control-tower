@@ -7,6 +7,7 @@ One file, no outside requests. The accuracy figures on the page are worked out h
 on twenty companies the rules were not tuned on, so they can't go out of date unnoticed.
 """
 import datetime as dt
+import json
 import sys
 import tempfile
 from collections import Counter
@@ -14,60 +15,17 @@ from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tower"))
+sys.path[:0] = [str(ROOT / "tower"), str(ROOT / "ai")]
+from check import check  # noqa: E402
+from facts import ident, sheet, stamp  # noqa: E402
 from find import find, load, settings  # noqa: E402
 from score import FIRST_UNSEEN, companies, score  # noqa: E402
+from words import Words, dollars, many  # noqa: E402
 
 KINDS = {"stock_does_not_add_up": ("stock count that doesn't add up", "stock counts that don't add up"),
          "receipt_entered_twice": ("receipt entered twice", "receipts entered twice"),
          "sales_feed_late": ("late sales feed", "late sales feeds"),
          "unknown_product": ("unknown product", "unknown products")}
-
-
-def many(n, one, more=None):
-    return f"{n:,} {one if n == 1 else more or one + 's'}"
-
-
-def dollars(x):
-    return f"${x:,.0f}"
-
-
-class Words:
-    """Turns a finding into sentences a person can act on."""
-
-    def __init__(self, data, rules):
-        self.today = dt.date.fromisoformat(rules["today"])
-        self.store = {r["store"]: r["name"] for r in data["stores"]}
-        self.region = {r["store"]: r["region"] for r in data["stores"]}
-        self.product = {r["sku"]: r["name"] for r in data["products"]}
-        self.scan = {r["shipment"]: r["last_scan_on"] for r in data["shipments"]}
-
-    def do(self, f):
-        s, ship, n = self.store[f["store"]], f["shipment"], f["units"]
-        if f["kind"] == "transfer":
-            return f"Send {many(n, 'unit')} of {self.product[f['sku']]} from {self.store[f['from_store']]} to {s}"
-        if f["kind"] == "order":
-            return f"Rush an order of {many(n, 'unit')} of {self.product[f['sku']]} to {s}"
-        return {"stuck": f"Trace shipment {ship} to {s}, then claim it",
-                "returned": f"Claim shipment {ship} and reorder it for {s}",
-                "delivered_not_received": f"Ask {s} if it has shipment {ship}, then claim it",
-                "part_received": f"Ask {s} to recount shipment {ship}, then claim {many(n, 'missing unit')}"}[f["kind"]]
-
-    def why(self, f):
-        if f["problem"] == "will_run_out":
-            return f["if_you_wait"].replace(", next delivery in ", ". Next delivery in ").replace(
-                ": about ", " days. About ").replace("in 1 days", "in 1 day") + "."
-        ago = many((self.today - dt.date.fromisoformat(self.scan[f["shipment"]])).days, "day")
-        return {"stuck": f"No movement for {ago}.", "returned": f"Sent back {ago} ago.",
-                "delivered_not_received": f"Delivered {ago} ago, never received.",
-                "part_received": f"Delivered {ago} ago, but came up short."}[f["kind"]]
-
-    def when(self, f):
-        n = f["days_left"]
-        if f["problem"] == "will_run_out":
-            text = "Empty now" if f["if_you_wait"].startswith("Empty now") else "Empty today" if n == 0 else f"{many(n, 'day')} left"
-            return f'<span class="{"pr2" if n <= 1 else "pa2" if n <= 3 else "calm"}">{text}</span>'
-        return f'<span class="{"pr2" if n <= 3 else "pa2" if n <= 7 else "calm"}">{many(n, "day")} to claim</span>'
 
 
 def build():
@@ -78,6 +36,21 @@ def build():
     late = {f["store"] for f in faults if f["kind"] == "sales_feed_late"}
     doubtful = {(f["store"], f["sku"]) for f in faults if f["kind"] == "stock_does_not_add_up"}
 
+    saved = json.loads((ROOT / "ai" / "answers.json").read_text(encoding="utf-8"))["page"]
+
+    def help_with(f):
+        """The assistant's answer, only if it fits today's facts and passes every check."""
+        facts, a = sheet(f, w, late, doubtful), saved.get(ident(f))
+        if not a or a["facts"] != stamp(facts):
+            return ""
+        if check(facts, a["answer"]):
+            return '<p class="ai held">The AI draft for this one failed its fact check, so it isn\'t shown.</p>'
+        a = {k: escape(v) for k, v in a["answer"].items()}
+        to = facts["send_to"]
+        return (f'<details class="ai"><summary>Explain and draft a message</summary><p>{a["explain"]}</p>'
+                f'<p class="msg"><b>Draft to {escape(to)}</b><span>{a["message"]}</span></p>'
+                f'<p><b>Check first:</b> {a["check_first"]}</p></details>')
+
     def row(f):
         warn = ""
         if f["problem"] == "will_run_out" and f["store"] in late:
@@ -87,7 +60,7 @@ def build():
         return (f'<li data-region="{escape(w.region[f["store"]])}" data-value="{f["value"]}">'
                 f'<span class="do">{escape(w.do(f))}</span><span class="worth">{dollars(f["value"])}</span>'
                 f'<span class="why">{escape(w.why(f))}</span><span class="when">{w.when(f)}</span>'
-                + (f'<span class="warn">{warn}</span>' if warn else "") + "</li>")
+                + (f'<span class="warn">{warn}</span>' if warn else "") + help_with(f) + "</li>")
 
     def section(ident, title, problem, tail, none):
         mine = [f for f in found if f["problem"] == problem]
@@ -106,7 +79,9 @@ def build():
     trust = (f"<p>Tested on {n} made-up companies it wasn't tuned on, this list caught {caught / (caught + missed):.0%} of coming "
              f"stockouts, with about {many(round(alarms), 'false alarm')} per company. So expect it to miss some.</p>"
              f"<p>It caught {lost} of {lost + total['missing_shipment', 'missed']} missing shipments, but those are easier: "
-             f"the made-up records are tidier than real ones.</p>")
+             f"the made-up records are tidier than real ones.</p>"
+             f"<p>The explanations and draft messages were written by AI ahead of time. Each one shown passed an automatic check of "
+             f"its numbers and names against the data. Nothing is sent.</p>")
     today = dt.date.fromisoformat(rules["today"])
     parts = {
         "<!--DATE-->": f"{today:%A, %B} {today.day}, {today.year}",

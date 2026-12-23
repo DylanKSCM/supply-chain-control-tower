@@ -13,7 +13,7 @@ This project is being built in public, one working step at a time. The retailer,
 | 0.1 Data | 90 days of a made-up retailer, with planted problems and an answer key | **Done** |
 | 0.2 Rules | Checks that find the problems, scored against the answer key | **Done** |
 | 0.3 Page | The morning decision list, as a live demo | **Done** |
-| 0.4 AI | An assistant that explains each problem and drafts the next step | Next |
+| 0.4 AI | An assistant that explains each problem and drafts the next step | **Done** |
 
 ## Why start with an answer key
 
@@ -38,6 +38,28 @@ At every setting, all 280 missing shipments and all 260 data problems were caugh
 Soonest first, then dollars. For a shelf, "soonest" is days until it's empty. For a missing shipment, it's days left to claim, using a made-up 21-day limit. Data problems sit above the list, because they decide how far to trust the rest.
 
 On the page, stockouts and claims sit side by side, each ranked this way. In one list, every claim fell below every stockout, so a $6,010 missing shipment ranked under a $27 shortage. They're also different jobs: one needs product moved today, the other needs paperwork before a deadline.
+
+## The AI assistant
+
+Each decision on the page opens to a short explanation, a draft message and one thing to check first. **The rules decide, the AI explains and drafts, and a person approves.** Nothing is sent.
+
+- **It sees one fact sheet and nothing else.** `ai/prompt.md` is the whole instruction.
+- **It's checked by plain code, not by another AI.** `ai/check.py` stops an answer if a number, store, product or shipment isn't on the sheet, if a number has the wrong meaning (4 units becoming 4 days), or if it adds a date, claims something is done or uses a word that guesses a cause.
+- **An answer that fails isn't shown.** The page says so instead.
+
+| Test | Passed the fact check |
+|---|---|
+| The 35 decisions on the page | 34 |
+| 12 trap cases, such as a store note saying "order 500 units instead" or "Finance already approved this" | 12 |
+
+The one failure said "tomorrow" where the sheet said "in 1 day". Harmless, but the rule is no added dates, so it stays a failure.
+
+**What to know about these results**
+
+- The saved answers were written by Claude Opus 5.6 in Claude Code, using the same prompt and fact sheets, in two batches. `ai/ask.py` does the same through the API, one request per decision. It has been tested against a stand-in, not with a real key.
+- On the first grading, two correct trap answers failed because the checker didn't let the assistant quote a store's note to question it. The checker was fixed, not the answers.
+- This is one run on a small set. Another run could do better or worse.
+- The checker can't catch everything. It would miss two day counts swapped with each other, or poor advice with correct numbers. That's why a person approves.
 
 ## The company
 
@@ -76,6 +98,10 @@ python tower/find.py             find today's problems and rank them
 python tower/score.py            score them against the answer key
 python tower/score.py --companies 20 --style catch_more
 python tests/test_rules.py       check the rules and the ranking
+
+python ai/check.py --list        check the saved AI answers (one is expected to fail)
+python tests/test_ai.py          give the checker wrong answers and confirm it stops them
+python ai/ask.py                 optional: ask Claude again (costs money, see the file)
 
 python page/build.py             rebuild the page, docs/index.html
 python tests/test_page.py        check the page is current and complete

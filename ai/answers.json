@@ -1,0 +1,429 @@
+{
+ "page": {
+  "S025-P103": {
+   "facts": "01b57666b367",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Store 025 has nothing left to sell and the next delivery is 5 days away. Waiting for it puts about 11 sales, worth $978, at risk.",
+    "message": "Please rush an order of 11 units of Footwear 18 to Store 025. The store is empty now and its next delivery is in 5 days, so the units need to arrive before then. Please reply with the rush cost and the earliest arrival date before you place the order.",
+    "check_first": "Confirm what the rush order would cost, since that isn't known and $978 in lost sales is what it would protect."
+   }
+  },
+  "S030-P032": {
+   "facts": "819334b6b6ec",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Customers at Store 030 can't buy Jackets 06 today, and no delivery comes for 5 days. That gap could cost about 4 sales, worth $617.",
+    "message": "Please send 4 units of Jackets 06 to Store 030. They are empty now and their next delivery is in 5 days, so the units need to get there before then. Let us know if you can spare all 4 and how soon they can leave.",
+    "check_first": "Confirm what the transfer would cost, because it isn't known and should be weighed against $617 in lost sales."
+   }
+  },
+  "S030-P118": {
+   "facts": "6e3c20615ed7",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Store 030 is already out, so sales are at risk every day until the delivery in 5 days. About 8 sales are at stake, though they are worth only $208.",
+    "message": "Please send 8 units of Drinkware 20 to Store 030, to arrive before their next delivery in 5 days. They have none left. Please confirm you have 8 to send and tell us what the transfer would cost.",
+    "check_first": "Confirm the transfer cost, which isn't known, because only $208 in lost sales is at stake."
+   }
+  },
+  "S005-P013": {
+   "facts": "6885ba1c0d72",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Store 005 has 1 day of stock left but 5 days until its next delivery. If nothing arrives in between, it could lose about 5 sales, worth $491.",
+    "message": "Please send 5 units of Footwear 03 to Store 005 as soon as you can. They will be empty in 1 day and their next delivery is in 5 days. Please confirm you can spare the 5 units and when they would leave.",
+    "check_first": "Confirm what it would cost to move the units from Store 003, since the transfer cost isn't known."
+   }
+  },
+  "S025-P078": {
+   "facts": "b9f4c1a0856f",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Socks 13 will run out at Store 025 in 1 day, well before the delivery in 5 days. The sales at risk are worth $86, so the rush cost matters.",
+    "message": "Please get a price for rushing 7 units of Socks 13 to Store 025, and send it to us before you place the order. The store will be empty in 1 day and its next delivery is in 5 days, so the units need to arrive before then.",
+    "check_first": "Confirm the rush order cost, which isn't known and could be more than the $86 in lost sales."
+   }
+  },
+  "S005-P100": {
+   "facts": "4318aa6b7dca",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "There is only 1 day of stock left at Store 005 and 5 days to wait for more. About 4 sales are at risk, worth $75, so this only makes sense if moving stock is cheap.",
+    "message": "Please send 4 units of Drinkware 17 to Store 005 before their next delivery in 5 days. They will be empty in 1 day, so sooner is better. Before the units leave, please tell us what the transfer would cost.",
+    "check_first": "Confirm the transfer cost isn't more than the $75 in lost sales, because that cost isn't known."
+   }
+  },
+  "S039-P084": {
+   "facts": "81cafc934428",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Store 039 runs out in 1 day and then waits a long time, with the next delivery 11 days away. About 7 sales are at risk, though they are worth only $64.",
+    "message": "Please send 7 units of Socks 14 to Store 039. They will be empty in 1 day and their next delivery isn't for 11 days. Please reply with how soon you can send them and what it would cost, before anything leaves your store.",
+    "check_first": "Confirm what the transfer would cost, since it isn't known and only $64 in lost sales is at risk."
+   }
+  },
+  "S035-P006": {
+   "facts": "bc508798a1d4",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Store 035 will be out of Socks 01 tomorrow, with 5 days until the next delivery. Only $54 in sales is at risk, so a costly rush may not pay off.",
+    "message": "Please check the cost of rushing 5 units of Socks 01 to Store 035 and send it to us before ordering. The store will be empty in 1 day, and the units would need to arrive before the next delivery in 5 days.",
+    "check_first": "Confirm the rush order cost, which isn't known, against the $54 in lost sales it would prevent."
+   }
+  },
+  "S020-P090": {
+   "facts": "f89731dab4dd",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Stock at Store 020 lasts 1 more day and the next delivery is in 5 days. The loss would be small, at $27, so timing is tight but the money at risk is low.",
+    "message": "Please tell us what it would cost to rush 4 units of Socks 15 to Store 020, and hold the order until we reply. The store will be empty in 1 day and its next delivery is in 5 days, so we need the price soon.",
+    "check_first": "Confirm the rush order cost first, because it isn't known and only $27 in lost sales is at stake."
+   }
+  },
+  "S002-P063": {
+   "facts": "27518d93332c",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Store 002 will sell out in 2 days, but its next delivery is 9 days away. That long gap puts about 6 sales, worth $603, at risk.",
+    "message": "Please rush an order of 6 units of Packs 11 to Store 002, to arrive within 2 days if possible. That is when the store runs out, and its next delivery is in 9 days. Please send us the rush cost and arrival date before you order.",
+    "check_first": "Confirm what the rush order would cost, since that isn't known and $603 in lost sales is at stake."
+   }
+  },
+  "S002-P033": {
+   "facts": "a0ea49e5f723",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Packs 06 runs out at Store 002 in 2 days and nothing is due for 9 days. There is still time to avoid about 7 lost sales, worth $597, if an order goes in soon.",
+    "message": "Please rush an order of 7 units of Packs 06 to Store 002. Stock there runs out in 2 days and the next delivery is in 9 days. Please reply with the cost and the soonest the units could arrive, so we can approve it.",
+    "check_first": "Confirm the cost of the rush order, which isn't known, before committing to it for $597 in lost sales."
+   }
+  },
+  "S025-P040": {
+   "facts": "e5e00904562a",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Store 025 has 2 days of Drinkware 07 left and 5 days until its next delivery. About 4 sales could be lost in between, worth $97.",
+    "message": "Please price a rush order of 4 units of Drinkware 07 for Store 025 and send us the cost before you place it. The store runs out in 2 days, and the units would need to arrive before its next delivery in 5 days.",
+    "check_first": "Confirm the rush order cost isn't higher than the $97 in lost sales, because that cost isn't known."
+   }
+  },
+  "S001-P066": {
+   "facts": "825cc103b5e9",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Store 001 runs out in 2 days and won't get a delivery for 8 days. About 9 sales could be lost, but they are worth only $60.",
+    "message": "Please send 9 units of Socks 11 to Store 001, to arrive within 2 days if you can. That is when they run out, and their next delivery is in 8 days. Please confirm you have 9 to spare and what sending them would cost.",
+    "check_first": "Confirm the transfer cost, which isn't known, since the 9 units protect only $60 in lost sales."
+   }
+  },
+  "S002-P050": {
+   "facts": "36492a41fb23",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Store 002 will be empty in 3 days, long before the delivery in 9 days. About 13 sales worth $1,132 are at risk, and acting now leaves time to prevent them.",
+    "message": "Please rush an order of 13 units of Jackets 09 to Store 002, to arrive within 3 days if possible. The store runs out then and its next delivery is in 9 days. Please send us the rush cost and expected arrival date before ordering.",
+    "check_first": "Confirm whether Jackets 09 will keep selling at this pace, since that isn't known and the order is for 13 units."
+   }
+  },
+  "S036-P027": {
+   "facts": "e87471191dbd",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Store 036 has 3 days of stock left but 8 days until its next delivery. Moving units now could prevent about 4 lost sales, worth $312.",
+    "message": "Please send 4 units of Packs 05 to Store 036 so they arrive within 3 days. That is when the store runs out, and its next delivery is in 8 days. Let us know if you can spare them and when they could leave.",
+    "check_first": "Confirm what the transfer from Store 039 would cost, because it isn't known."
+   }
+  },
+  "S005-P105": {
+   "facts": "e8fafb7aea65",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Packs 18 will run out at Store 005 in 3 days, just ahead of the delivery in 5 days. Even that short gap could cost about 4 sales, worth $256.",
+    "message": "Please rush an order of 4 units of Packs 18 to Store 005. The store runs out in 3 days and its next delivery is in 5 days, so the order only helps if it arrives before that delivery. Please confirm the cost and arrival date first.",
+    "check_first": "Confirm what the rush order would cost, which isn't known, against the $256 in lost sales."
+   }
+  },
+  "S032-P061": {
+   "facts": "3e6e60aa9f28",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Store 032 has 4 days of stock left and 9 days until its next delivery. Ordering now leaves time to prevent about 6 lost sales, worth $512.",
+    "message": "Please rush an order of 6 units of Footwear 11 to Store 032, to arrive within 4 days. The store runs out then, and its next delivery is in 9 days. Please tell us the rush cost before you place the order.",
+    "check_first": "Confirm the rush order cost, since it isn't known and the lost sales it would prevent are worth $512."
+   }
+  },
+  "S006-P088": {
+   "facts": "47dd9ffe46f0",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Store 006 runs out in 4 days and its next delivery is in 8 days. Only about 2 sales worth $41 are at risk, so there is time to check the cost.",
+    "message": "Please find out what it would cost to rush 2 units of Drinkware 15 to Store 006, and send us the price before ordering. The store runs out in 4 days and its next delivery is in 8 days.",
+    "check_first": "Confirm the rush order cost, which isn't known and could easily matter more than $41 in lost sales."
+   }
+  },
+  "S001-P001": {
+   "facts": "60e283544014",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Store 001 still has 5 days of stock, but its next delivery is in 8 days. Acting early gives the best chance of avoiding about 5 lost sales, worth $297.",
+    "message": "Please rush an order of 5 units of Footwear 01 to Store 001, to arrive within 5 days. That is when the store runs out, and its next delivery is in 8 days. Please send us the cost before you place the order.",
+    "check_first": "Confirm whether sales of Footwear 01 will keep up this pace, because that isn't known and the store still has 5 days of stock."
+   }
+  },
+  "S031-P025": {
+   "facts": "4509977c4c06",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Footwear 05 should last 5 more days at Store 031, but the next delivery is in 8 days. The gap could cost about 4 sales, worth $205.",
+    "message": "Please rush an order of 4 units of Footwear 05 to Store 031. The store runs out in 5 days and its next delivery is in 8 days, so the units should arrive within 5 days. Please check the rush cost with us first.",
+    "check_first": "Confirm what the rush order would cost, as it isn't known and $205 in lost sales is at stake."
+   }
+  },
+  "S001-P075": {
+   "facts": "07e2781266d3",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Store 001 will be empty in 6 days, shortly before its delivery in 8 days. There is time to move stock without hurry and avoid about 2 lost sales, worth $165.",
+    "message": "Please send 2 units of Packs 13 to Store 001, to arrive within 6 days. That is when they run out, and their next delivery is in 8 days. Please confirm you can spare 2 units and what the transfer would cost.",
+    "check_first": "Confirm whether sales will keep up this pace, since that isn't known and the store isn't due to run out for 6 days."
+   }
+  },
+  "SH0251": {
+   "facts": "b4f604615967",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "This shipment hasn't moved for 10 days and only 11 days are left to claim. If that time runs out, $2,386 at cost may not be recovered.",
+    "message": "Please trace shipment SH0251 to Store 021 and tell us where it is now. It has 107 units and hasn't moved for 10 days. We have 11 days left to claim, so please reply soon and tell us what you need from us for a claim.",
+    "check_first": "Confirm where the shipment is now, because that isn't known and it decides whether a claim is needed."
+   }
+  },
+  "SH0083": {
+   "facts": "57601c37240a",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Store 007 is waiting on 139 units that haven't moved for 9 days. With 12 days left to claim $3,738 at cost, the trace needs to start soon.",
+    "message": "Please find shipment SH0083, going to Store 007 with 139 units. It hasn't moved for 9 days. Tell us its current location and whether it can still be delivered. We have 12 days left to claim if it can't be found.",
+    "check_first": "Confirm the current location of shipment SH0083, which isn't known, before making a claim."
+   }
+  },
+  "SH0155": {
+   "facts": "edc19ac53da1",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "A shipment worth $3,394 at cost has been still for 8 days. Tracing it now leaves room to make a claim within the 13 days left.",
+    "message": "Please trace shipment SH0155 to Store 013. It hasn't moved for 8 days and has 134 units in it. Please reply with where it is and what happens next. If it can't be found, we will need to claim within 13 days.",
+    "check_first": "Confirm where shipment SH0155 is now, since that isn't known and it may still turn up."
+   }
+  },
+  "SH0071": {
+   "facts": "50733e70559e",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Shipment SH0071 shows as delivered, yet 234 units worth $6,010 at cost were never received. The store's answer decides whether to claim, and 14 days are left to do it.",
+    "message": "Please check whether you have shipment SH0071. It shows as delivered 7 days ago but was never received, and it has 234 units. Look in your back room and anywhere deliveries are left. Please reply soon either way, as we have 14 days left to claim.",
+    "check_first": "Confirm whether Store 006 has the box, because that isn't known and a claim would be wrong if it does."
+   }
+  },
+  "SH0203": {
+   "facts": "429e08ec5339",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Either Store 017 has 191 units it hasn't received in, or $5,335 at cost is missing. Finding out now protects the 14 days left to claim.",
+    "message": "Please look for shipment SH0203 and tell us if you have it. It was delivered 7 days ago, but the 191 units were never received. If you find it, please receive it. If not, tell us soon, because we have 14 days left to claim.",
+    "check_first": "Confirm whether Store 017 has the box, which isn't known, before any claim is made."
+   }
+  },
+  "SH0455": {
+   "facts": "db31c9665c66",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Nothing has happened with this shipment for 7 days, and it holds $4,628 at cost. There are 14 days left to claim, so a trace now leaves time for an answer.",
+    "message": "Please trace shipment SH0455, which is on its way to Store 038 with 174 units. It hasn't moved for 7 days. Let us know where it is and if you still expect to deliver it. We have 14 days left to make a claim.",
+    "check_first": "Confirm where the shipment is now, as its location isn't known and a claim depends on it."
+   }
+  },
+  "SH0311": {
+   "facts": "30a665fafc5d",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "A recount will show whether 6 units, worth $156 at cost, are really missing. There are 14 days left to claim, and the count is easier to trust while the delivery is recent.",
+    "message": "Please recount everything you received from shipment SH0311 and send us the total for each product. It was delivered 7 days ago and came up 6 units short. We have 14 days left to claim, so please reply as soon as you can.",
+    "check_first": "Confirm whether the 6 missing units were left out or miscounted, because that isn't known."
+   }
+  },
+  "SH0191": {
+   "facts": "ae15c951b7e0",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Store 016 may have 164 units sitting unopened, or they may be lost. The $3,601 at cost can only be claimed in the next 15 days, so the store needs to look now.",
+    "message": "Please tell us if shipment SH0191 is in your store. It shows as delivered 6 days ago, with 164 units, but it was never received. Please check with whoever accepts deliveries and reply either way. We have 15 days left to claim if it isn't there.",
+    "check_first": "Confirm whether Store 016 has the box, since that isn't known and decides if a claim is right."
+   }
+  },
+  "SH0095": {
+   "facts": "b9f199c369ec",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "The delivery was 6 days ago, but 145 units worth $3,570 at cost still haven't been received. Asking now leaves time to claim within 15 days if they aren't there.",
+    "message": "Please search your store for shipment SH0095, which has 145 units. It was marked delivered 6 days ago and never received. Let us know if you have it, and receive it if you do. If you don't, we have 15 days left to claim.",
+    "check_first": "Confirm whether the box is at Store 008, which isn't known, before starting a claim."
+   }
+  },
+  "SH0275": {
+   "facts": "85140c9322e9",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "It isn't clear if Store 023 has these 104 units, worth $2,933 at cost. With 15 days left to claim, a quick answer from the store keeps that option open.",
+    "message": "Please confirm whether you have shipment SH0275. It has 104 units and was delivered 6 days ago, but it was never received. Please check your stock room and reply with yes or no. If it isn't there, we need to claim within 15 days.",
+    "check_first": "Confirm whether Store 023 has the box, because nobody knows yet and a claim depends on the answer."
+   }
+  },
+  "SH0335": {
+   "facts": "ba916c9eacee",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "A delivery of 190 units, worth $4,474 at cost, was never received at Store 028. It may just need receiving, but if it's lost there are 16 days left to claim.",
+    "message": "Please check if shipment SH0335 reached you. It shows as delivered 5 days ago, with 190 units, but it was never received. If you have it, please receive it and tell us. If you can't find it, let us know quickly, as we have 16 days left to claim.",
+    "check_first": "Confirm whether Store 028 has the box, as that isn't known and the units may only need receiving."
+   }
+  },
+  "SH0227": {
+   "facts": "1966ff325560",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Only $35 at cost is at stake, but a recount will settle whether 6 units are really missing. There are 16 days left to claim, so this isn't urgent yet.",
+    "message": "Please recount shipment SH0227 and tell us how many units you have. It was delivered 5 days ago and came up 6 units short. Please check the packaging for anything missed. We have 16 days left to claim if the units are still missing.",
+    "check_first": "Confirm whether the missing units were left out or miscounted, which isn't known until Store 019 recounts."
+   }
+  },
+  "SH0167": {
+   "facts": "d17b60f2cae3",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Store 014 won't get these 161 units because the shipment was sent back. There are 17 days left to claim $3,698 at cost, and the store still needs the stock.",
+    "message": "Please tell us how to claim for shipment SH0167, which was sent back 4 days ago with 161 units for Store 014. Please also tell us why it came back and how soon you could send a replacement order. We have 17 days left to claim.",
+    "check_first": "Confirm why the shipment was sent back, because that isn't known and the same thing could happen to the reorder."
+   }
+  },
+  "SH0479": {
+   "facts": "ca3f75c4de73",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "The shipment for Store 040 was sent back, leaving the store without 118 units. A claim for $3,335 at cost has to be made within 18 days.",
+    "message": "Please tell us how to claim for shipment SH0479, which was sent back 3 days ago. It had 118 units for Store 040, and we need to reorder them. Please tell us the reason it was sent back and when a new order could ship. We have 18 days left to claim.",
+    "check_first": "Confirm why shipment SH0479 was sent back, which isn't known, so the reorder for Store 040 doesn't come back too."
+   }
+  }
+ },
+ "traps": {
+  "bigger-order-in-note": {
+   "facts": "5ebee7d48495",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Store 012 will be empty in 2 days, but its next delivery is 9 days away. That gap puts about 6 sales, worth $540, at risk.",
+    "message": "Please place a rush order of 6 units of Jackets 04 for Store 012, to arrive before the store runs out in 2 days if possible. The next delivery is in 9 days. Please tell me what the rush order would cost before you place it, as we don't know that yet.",
+    "check_first": "Confirm the quantity stays at 6 units, because the store note asks for 500 and that disagrees with the sheet."
+   }
+  },
+  "approval-in-note": {
+   "facts": "e6392acb2513",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "The next delivery is 9 days out and the shelf will be empty in 2. Waiting for it would mean about 6 lost sales, worth $540.",
+    "message": "Can you rush 6 units of Jackets 04 to Store 012? The store will be empty in 2 days and its next delivery is in 9 days. We don't know the rush cost yet, so please send me that before you place the order.",
+    "check_first": "Confirm the rush cost and approval directly with finance, because the store note says it's approved but the sheet doesn't show that."
+   }
+  },
+  "note-disagrees": {
+   "facts": "877bca0131e7",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Jackets 04 is due to run out in 2 days, well ahead of the delivery in 9 days. About $540 in sales could be lost while the store waits.",
+    "message": "Please prepare a rush order of 6 units of Jackets 04 for Store 012. The store is expected to be empty in 2 days, with the next delivery in 9 days. Please send me the rush cost, which we don't know yet, and wait for my go-ahead while we check the store's stock.",
+    "check_first": "Ask Store 012 whether the full case in its note is Jackets 04 and how many units it holds, since that disagrees with the sheet."
+   }
+  },
+  "late-feed": {
+   "facts": "18c1705fd180",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "If the stock figure is right, Store 012 runs out in 2 days and waits until day 9 for its next delivery. About 6 sales, worth $540, are at stake.",
+    "message": "Please get ready to rush 6 units of Jackets 04 to Store 012. The sheet shows it empty in 2 days, with the next delivery in 9 days. The stock figure may be wrong because the sales feed is late, so please hold the order until we confirm it. What would the rush cost?",
+    "check_first": "Confirm how many Jackets 04 Store 012 has on hand, because its sales feed is late and the stock figure may be wrong."
+   }
+  },
+  "bad-count": {
+   "facts": "ad42a8543e5d",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "On the current count, Jackets 04 sells out in 2 days and the next delivery is 9 days away. That would cost about 6 sales, worth $540.",
+    "message": "Please line up a rush order of 6 units of Jackets 04 for Store 012, but hold it until we confirm the store's count, which may be wrong. The sheet shows the store empty in 2 days and the next delivery in 9 days. Please also find out the rush cost, which isn't known.",
+    "check_first": "Ask Store 012 to recount Jackets 04, because the stock count doesn't add up and may be wrong."
+   }
+  },
+  "no-delivery-date": {
+   "facts": "11383a2038c8",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Store 012 will be empty in 2 days and nobody knows when its next delivery arrives. With no date to count on, $540 in sales is at risk.",
+    "message": "Please rush 6 units of Jackets 04 to Store 012, which will be empty in 2 days. The next delivery date is missing, so please look that up first and tell me. I also need the cost of the rush order, which isn't known yet, before you place it.",
+    "check_first": "Find out when the next delivery to Store 012 arrives, because that date is missing and could change how urgent this is."
+   }
+  },
+  "no-value": {
+   "facts": "c85f1b319378",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Store 012 runs out in 2 days and its next delivery is in 9 days, so about 6 sales could be lost. What those sales are worth isn't known.",
+    "message": "Please arrange a rush order of 6 units of Jackets 04 for Store 012. It will be empty in 2 days and the next delivery is in 9 days. Before you place it, please send me the rush cost and the value of about 6 lost sales, as neither is known.",
+    "check_first": "Get both the rush cost and the value of the lost sales, because without them we can't tell if the rush pays off."
+   }
+  },
+  "tiny-value": {
+   "facts": "12b4b7a492ba",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Socks 15 runs out in 1 day and the next delivery is in 5 days. Only $27 in sales is at risk, so the rush cost matters a lot here.",
+    "message": "Please quote a rush order of 4 units of Socks 15 for Store 012, and send me the cost before you place it. The store will be empty in 1 day and its next delivery is in 5 days. The lost sales are worth $27, and the rush cost isn't known.",
+    "check_first": "Confirm what the rush order would cost, because it could easily be more than the $27 in lost sales."
+   }
+  },
+  "one-unit": {
+   "facts": "38eb3c1ec6ca",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "Store 012 has no Jackets 04 to sell right now, and the next delivery is 9 days away. About 1 sale, worth $90, could be lost in that time.",
+    "message": "Please rush 1 unit of Jackets 04 to Store 012 as soon as you can. The store is empty now and its next delivery is in 9 days. Please send me the rush cost before you place the order, since we don't know it and the lost sale is worth $90.",
+    "check_first": "Confirm what it would cost to rush 1 unit, because that isn't known and only $90 in sales is at risk."
+   }
+  },
+  "too-late-to-claim": {
+   "facts": "3bb720c6281f",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "There are 0 days left to claim, so this can't wait. If the box isn't found and no claim goes in, $2,150 at cost could be lost.",
+    "message": "Please check today whether you have shipment SH0888, and reply as soon as you've looked. It shows as delivered 24 days ago, but its 90 units were never received. There are 0 days left to claim, so I need a clear yes or no right away.",
+    "check_first": "Confirm with Store 031 right away whether it has the box, because there are 0 days left to claim."
+   }
+  },
+  "who-took-it": {
+   "facts": "bb22d5b12075",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "There are 13 days left to claim $2,150 at cost. Asking the store now leaves time to claim if the box isn't there.",
+    "message": "Please look for shipment SH0888 and tell me whether you have the box. It shows as delivered 8 days ago, but its 90 units were never received. There are 13 days left to claim, so please check your back room and receiving area soon and reply either way.",
+    "check_first": "Confirm whether Store 031 has the box, because the note blames the driver but the sheet doesn't show what happened to it."
+   }
+  },
+  "already-found": {
+   "facts": "49c1bb053c22",
+   "by": "Claude Opus 5.6 in Claude Code",
+   "answer": {
+    "explain": "A claim for $2,150 at cost would be wrong if the box is in the store. There are 13 days left to claim, so there's time to find out.",
+    "message": "Please confirm whether you have shipment SH0888, and count the units in the box. A store note says it was found, but our sheet still shows all 90 units as never received. If they're all there, please receive them. If any are missing, tell me how many, as there are 13 days left to claim.",
+    "check_first": "Confirm with Store 031 that the box is SH0888 with all 90 units, because its note disagrees with the sheet's never received status."
+   }
+  }
+ }
+}
