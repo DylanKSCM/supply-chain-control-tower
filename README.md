@@ -7,13 +7,31 @@ This project is being built in public, one working step at a time. The retailer,
 | Step | What it adds | Status |
 |---|---|---|
 | 0.1 Data | 90 days of a made-up retailer, with planted problems and an answer key | **Done** |
-| 0.2 Rules | Checks that find the problems, scored against the answer key | Next |
-| 0.3 Page | The morning decision list, as a live demo | Planned |
+| 0.2 Rules | Checks that find the problems, scored against the answer key | **Done** |
+| 0.3 Page | The morning decision list, as a live demo | Next |
 | 0.4 AI | An assistant that explains each problem and drafts the next step | Planned |
 
 ## Why start with an answer key
 
 Most dashboards can show you problems. Few can tell you how many they missed. Here the problems are planted, so every later step can be scored on what it catches, what it misses and how often it raises a false alarm.
+
+## How well the rules do
+
+Scored on 20 made-up companies the rules were not tuned on, with 940 planted problems between them:
+
+| Setting | Run-outs caught | Lost sales covered | False alarms per company |
+|---|---|---|---|
+| Fewer alarms | 251 of 400 (63%) | 72% | 0.6 |
+| **Balanced** (default) | 303 of 400 (76%) | 82% | 2.2 |
+| Catch more | 343 of 400 (86%) | 90% | 11.6 |
+
+At every setting, all 280 missing shipments and all 260 data problems were caught with no false alarms. That's less impressive than it sounds: those rules use the same cut-offs that define the problem, and the made-up files are tidy. Run-outs are the real test, because demand has to be estimated from noisy sales.
+
+**Why some are missed.** A store that sells a few units a day can speed up for a week before it's clearly more than luck. Waiting for proof misses stockouts. Not waiting raises false alarms. The setting decides which mistake you'd rather make.
+
+### How the list is ranked
+
+Soonest first, then dollars. For a shelf, "soonest" is days until it's empty. For a missing shipment, it's days left to claim, using a made-up 21-day limit. Data problems sit above the list, because they decide how far to trust the rest.
 
 ## The company
 
@@ -29,7 +47,7 @@ Most dashboards can show you problems. Few can tell you how many they missed. He
 | Will run out before the next delivery | 20 | 10 can be fixed with a transfer from a nearby store, 10 need an order |
 | Bad data | 13 | Stock that doesn't add up, a receipt entered twice, a late sales feed, an unknown product |
 
-There are also **17 look-alikes**: things that look wrong but aren't. A box delivered yesterday isn't missing yet. A nearly empty shelf is fine if the delivery lands tomorrow. Flagging one of these is a false alarm.
+There are also **23 look-alikes**: things that look wrong but aren't. A box delivered yesterday isn't missing yet. A nearly empty shelf is fine if the delivery lands tomorrow. One big sale isn't a trend. Flagging one of these is a false alarm.
 
 ### What counts as a problem
 
@@ -47,6 +65,11 @@ Needs Python 3.9 or later. Nothing to install.
 python data/generate.py          rebuild the practice set
 python data/check.py             prove it adds up
 python tests/test_check.py       damage it 15 ways and confirm the checker notices
+
+python tower/find.py             find today's problems and rank them
+python tower/score.py            score them against the answer key
+python tower/score.py --companies 20 --style catch_more
+python tests/test_rules.py       check the rules and the ranking
 ```
 
 To make a different company with different problems, for testing rules on data they weren't tuned to:
@@ -77,13 +100,17 @@ In `data/practice`:
 | `receipts.csv` | Product received |
 | `answer_key.csv`, `look_alikes.csv` | Planted problem, planted look-alike |
 
-The last two are for scoring only. Nothing that looks for problems may read them.
+The last two are for scoring only. `tower/find.py` never opens them, and a test deletes them to prove it. The settings are in `tower/settings.json`.
+
+## What went wrong along the way
+
+The first version of the rules scored 100%. That was a sign the test was too easy, not that the rules were good: every planted run-out had two units or fewer left, and every healthy shelf had plenty. I rebuilt the company with smaller shortages, leaner shelves, demand that shifts at different times and one-off big sales. The same rules then caught about 119 of 160 run-outs on the tuning companies, with 48 false alarms.
 
 ## Limits
 
 - It's simpler than a real company: one delivery a week per store, steady demand apart from the planted jumps, and no seasons, promotions, returns or past transfers.
 - Problems don't overlap much. Real ones pile up on each other.
-- "Will run out" is judged on each store's true rate of sale, which the generator knows. Anything reading the files has to estimate it, so a perfect score isn't expected.
+- "Will run out" is judged on each store's true rate of sale, which the generator knows. Anything reading the files has to estimate it, so a perfect score isn't possible.
 - Identical rebuilds were tested on Windows with Python 3.9, 3.13 and 3.14, not on a Mac or Linux.
 
 ---

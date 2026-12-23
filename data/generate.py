@@ -200,7 +200,6 @@ class Company:
         d = self.d
         self.by_store = {s: [sh for sh in self.shipments if sh["store"] == s] for s in range(STORES)}
         self.target = {}                                 # (store, product) -> stock today
-        self.jump = {}                                   # (store, product) -> new daily rate
         used = set()
         ships = {e["store"] for e in self.key + self.lookalikes}
 
@@ -208,7 +207,7 @@ class Company:
             return [(s, p) for s, p in self.pairs if s in stores and p not in self.ended
                     and low <= self.rate[s, p] <= high and self.wait(s, p) >= 5]
 
-        short, tries = [], candidates(0.35, 1.2)
+        short, tries = [], candidates(0.3, 1.2)
         for with_donor in [True] * 10 + [False] * 10:
             while True:
                 s, p = tries.pop(int(d.r() * len(tries)))
@@ -217,9 +216,8 @@ class Company:
                           and (x, p) in self.carried and (x, p) not in used and self.rate[x, p] < 0.6]
                 if (s, p) in used or (with_donor and not nearby) or any(q == p for _, q in used):
                     continue
-                break
-            self.jump[s, p] = self.rate[s, p] * 2.5 + 0.4
-            self.target[s, p] = d.whole(0, 2)
+                if self.run_short(s, p):
+                    break
             used.add((s, p))
             donor = d.pick(nearby) if with_donor else None
             if donor is not None:
@@ -227,6 +225,13 @@ class Company:
                 self.target[donor, p] = math.ceil(self.rate[donor, p] * EXCESS_COVER_DAYS) + d.whole(22, 40)
             short.append((s, p, donor))
         self.short = short
+
+        # Look-alike: one unusually big sale. It lifts the recent average, but demand hasn't changed.
+        for s, p in d.sample([x for x in candidates(0.12, 0.6) if x not in used
+                              and not any(q == x[1] for _, q in used)], 6):
+            self.sold[s, p][LAST - d.whole(2, 9)] += d.whole(5, 10)
+            used.add((s, p))
+            self.lookalikes.append({"kind": "one_big_sale", "store": s, "sku": p, "shipment": None})
 
         # Look-alike: nearly empty, but the next delivery lands tomorrow and stock covers the wait.
         n = 0
@@ -255,6 +260,22 @@ class Company:
             used.add((s, p))
             self.lookalikes.append({"kind": "discontinued_running_down", "store": s, "sku": p, "shipment": None})
         self.used = used
+
+    def run_short(self, s, p):
+        """Demand rises some days ago and the weekly order hasn't caught up. False if this store can't end up short."""
+        d = self.d
+        since, before = DAYS - d.whole(5, 16), self.sold[s, p][:]
+        rate = self.rate[s, p] * (1.4 + 1.6 * d.r()) + 0.2
+        for n in range(since, DAYS):
+            self.sold[s, p][n] = d.poisson(rate)
+        need, least = rate * self.wait(s, p), self.least_left(s, p)
+        room = need - SHORT_UNITS - least                # how much more it could hold and still be short
+        if room < 0.5:
+            self.sold[s, p] = before
+            return False
+        self.rate[s, p] = rate
+        self.target[s, p] = least + d.whole(0, int(room))
+        return True
 
     # --- stock -------------------------------------------------------------
     def arrivals(self, s, p):
@@ -293,44 +314,22 @@ class Company:
         self.waits = {pair: self.wait(*pair) for pair in self.pairs}
         self.opening, self.today = {}, {}
         for s, p in self.pairs:
-            rate = self.jump.get((s, p), self.rate[s, p])
-            if (s, p) in self.jump:                      # demand jumped ten days ago
-                for n in range(DAYS - 10, DAYS):
-                    self.sold[s, p][n] = max(1, d.poisson(rate))
+            rate = self.rate[s, p]
             got = self.arrivals(s, p)
             low, change = self.low_point(s, p, got)
             if (s, p) in self.target:
                 want = self.target[s, p]
             elif p in self.ended:
                 want = 0
-            else:
-                need = rate * self.waits[s, p]
-                want = math.ceil(need + 2 * math.sqrt(need) + 1 + d.r() * 12 * rate)
-            opening = max(want - change, -low)
-            if (s, p) in self.target and opening + change > want:
-                # Demand in the last ten days carries the rest, a unit a day in turn, and
-                # only on days when the shelf had one to sell.
-                level, levels = opening, []
-                for n in range(DAYS):
-                    level += got[n] - self.sold[s, p][n]
-                    levels.append(level)
-                extra, moved = level - want, True
-                while extra and moved:
-                    moved = False
-                    for n in range(LAST, DAYS - 11, -1):
-                        if extra and min(levels[n:]) > 0:
-                            self.sold[s, p][n] += 1
-                            levels[n:] = [x - 1 for x in levels[n:]]
-                            extra, moved = extra - 1, True
-            self.opening[s, p] = opening
-            self.today[s, p] = opening + self.low_point(s, p, got)[1]
-            if (s, p) in self.jump:
-                self.rate[s, p] = sum(self.sold[s, p][-10:]) / 10
+            else:                                        # enough until the delivery, then up to two weeks more
+                want = max(1, math.ceil(rate * self.waits[s, p] + d.r() * 14 * rate))
+            self.opening[s, p] = max(want - change, -low)
+            self.today[s, p] = self.opening[s, p] + change
         for s, p, donor in self.short:
             units = round(self.rate[s, p] * self.waits[s, p] - self.today[s, p])
             self.key.append({"problem": "will_run_out", "kind": "transfer" if donor is not None else "order",
                              "store": s, "sku": p, "shipment": None, "from_store": donor, "units": units,
-                             "value": units * self.products[p]["price"]})
+                             "value": units * self.products[p]["price"], "rate": self.rate[s, p]})
 
     # --- the truth, worked out separately from the planting -------------------
     def audit(self):
@@ -357,7 +356,7 @@ class Company:
                 donors = {x for x, q in spare if q == p and x != s
                           and self.stores[x]["district"] == self.stores[s]["district"]}
                 found.add(("will_run_out", s, p, min(donors) if len(donors) == 1 else (None if not donors else -1)))
-            elif gap > 0 and (s, p) not in self.used:
+            elif gap > 0:
                 raise ValueError(f"store {s} product {p} is a borderline case the key doesn't mention")
         planted = {("missing_shipment", k["shipment"]) if k["problem"] == "missing_shipment"
                    else ("will_run_out", k["store"], k["sku"], k["from_store"])
@@ -365,6 +364,7 @@ class Company:
         if found != planted:
             raise ValueError(f"answer key is wrong. Not in key: {sorted(map(str, found - planted))[:5]}. "
                              f"Not true: {sorted(map(str, planted - found))[:5]}")
+        # The opposite check: things planted as look-alikes really are fine.
         listed = {(e["store"], e["sku"]) for e in self.lookalikes if e["kind"] == "spare_but_nobody_short"}
         donors = {(k["from_store"], k["sku"]) for k in self.key if k["problem"] == "will_run_out" and k["from_store"] is not None}
         if spare != listed | donors:
@@ -452,9 +452,10 @@ class Company:
              [[f"R{n + 1:05d}"] + r for n, r in enumerate(rows)])
 
         key = sorted(self.key, key=lambda k: (k["problem"], k["kind"], S(k["store"]), str(k["sku"])))
-        save("answer_key.csv", ["id", "problem", "kind", "store", "sku", "shipment", "from_store", "units", "value"],
+        save("answer_key.csv", ["id", "problem", "kind", "store", "sku", "shipment", "from_store", "units", "value", "daily_demand"],
              [[f"K{n + 1:02d}", k["problem"], k["kind"], S(k["store"]), "" if k["sku"] is None else P(k["sku"]), k["shipment"] or "",
-               "" if k.get("from_store") is None else S(k["from_store"]), k["units"], f"{k['value']:.2f}"] for n, k in enumerate(key)])
+               "" if k.get("from_store") is None else S(k["from_store"]), k["units"], f"{k['value']:.2f}",
+               f"{k['rate']:.4f}" if "rate" in k else ""] for n, k in enumerate(key)])
         look = sorted(self.lookalikes, key=lambda k: (k["kind"], S(k["store"]), str(k["sku"])))
         save("look_alikes.csv", ["id", "kind", "store", "sku", "shipment"],
              [[f"L{n + 1:02d}", k["kind"], S(k["store"]), "" if k["sku"] is None else P(k["sku"]), k["shipment"] or ""]

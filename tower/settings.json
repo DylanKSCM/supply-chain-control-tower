@@ -1,0 +1,15 @@
+{
+  "today": "2027-03-31",
+  "delivered_but_not_received_days": 4,
+  "no_movement_days": 6,
+  "days_to_claim": 21,
+  "sales_days_usual": 28,
+  "spare_cover_days": 45,
+  "spare_units": 10,
+  "style": "balanced",
+  "styles": {
+    "fewer_alarms": {"sales_days_recent": 14, "one_day_limit": 4, "trust_recent": 1.0, "short_units": 3},
+    "balanced": {"sales_days_recent": 14, "one_day_limit": 4, "trust_recent": 1.0, "short_units": 2},
+    "catch_more": {"sales_days_recent": 10, "one_day_limit": 4, "trust_recent": 0.7, "short_units": 1}
+  }
+}

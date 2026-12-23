@@ -122,14 +122,31 @@ def check(folder):
     want = {(k["shipment"], int(k["units"])) for k in key if k["problem"] == "missing_shipment"}
     ok("missing shipments in the key match the files, units included", gone == want, gone ^ want)
 
-    # Stores that will run out, judged from the last ten days of sales.
-    sold = defaultdict(int)
-    for r in sales:
-        if ago(r["date"]) < 10:
-            sold[r["store"], r["sku"]] += int(r["units"])
+    # Stores that will run out. The key gives the true daily demand, so the shortage can be worked out again.
     short = [k for k in key if k["problem"] == "will_run_out"]
-    ok("every store in the key sells faster than its stock allows",
-       all(sold[k["store"], k["sku"]] / 10 * 6 > today[k["store"], k["sku"]] for k in short))
+    lost, full = {g for g, _ in gone}, set()
+    for ship, s in shipments.items():
+        if all((ship, p) in received for p in lines[ship]):
+            full.add(s["order"])
+    lost_orders = {shipments[g]["order"] for g in lost}
+    weekday = {o["store"]: ago(o["ordered_on"]) % 7 for o in orders if ago(o["ordered_on"]) > 20}
+    due = defaultdict(list)
+    for o in orders:
+        if o["order"] not in full | lost_orders:
+            due[o["store"], o["sku"]].append(max(1, -ago(o["due_on"])))
+
+    def gap(k):
+        pair = (k["store"], k["sku"])
+        wait = min(due[pair]) if due[pair] else 7 - weekday[k["store"]] + 6
+        return float(k["daily_demand"]) * wait - today[pair]
+
+    ok("every store in the key really is at least 3 units short before its next delivery",
+       all(gap(k) > 2.99 and abs(gap(k) - int(k["units"])) <= 0.51 for k in short),
+       [(k["id"], round(gap(k), 2)) for k in short if gap(k) <= 2.99][:5])
+    seen_sales = sum(int(r["units"]) for r in sales for k in short if (r["store"], r["sku"]) == (k["store"], k["sku"]) and ago(r["date"]) < 5)
+    true_sales = sum(float(k["daily_demand"]) for k in short) * 5
+    ok("the demand stated in the key matches recent sales", abs(seen_sales - true_sales) < 4 * true_sales ** 0.5,
+       f"{seen_sales} sold, {true_sales:.0f} expected")
     ok("each suggested transfer is within one district, and the sending store has spare",
        all(stores[k["from_store"]]["district"] == stores[k["store"]]["district"]
            and today[k["from_store"], k["sku"]] > today[k["store"], k["sku"]] + int(k["units"])
